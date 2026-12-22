@@ -81,6 +81,9 @@ function factLines(me: Me) {
     `- Languages: ${me.languages.map((l) => `${l.name} (${l.level})`).join(', ')}`,
     ...(me.location ? [`- Location: ${me.location}`] : []),
     ...(me.openTo ? [`- Open to: ${me.openTo}`] : []),
+    ...(me.hire?.roles.length ? [`- Roles sought: ${me.hire.roles.join(', ')}`] : []),
+    ...(me.hire?.workMode ? [`- Work mode: ${me.hire.workMode}`] : []),
+    ...(me.hire?.authorization ? [`- Work authorization: ${me.hire.authorization}`] : []),
     `- Contact: ${me.email}`,
   ];
 }
@@ -118,6 +121,7 @@ export async function llmsIndex() {
     `- [Profile](${site.url}/index.md): Summary, expertise, selected projects and publications`,
     `- [Experience](${site.url}/experience.md): Work history, education, skills, languages and awards`,
     ...(me.publications.length ? [`- [Publications](${site.url}/publications.md): Peer-reviewed studies with their DOIs`] : []),
+    ...(me.hire ? [`- [Work with me](${site.url}/work-with-me.md): Roles sought, engagements, work mode and how to get in touch`] : []),
     ...me.links.map((l) => `- [${l.label}](${l.url})`),
     '',
     '## Projects',
@@ -197,6 +201,34 @@ export async function experienceMarkdown() {
 }
 
 /** /publications.md: the publications page as Markdown. */
+/** /work-with-me.md: what this person can be hired for, as Markdown. */
+export async function hireMarkdown() {
+  const { me } = await about();
+  const projects = (await allProjects()).slice(0, 3);
+  return [
+    `# Work with ${me.fullName}`,
+    '',
+    `> ${site.hire.description}`,
+    '',
+    `- Web page: ${site.url}/work-with-me/`,
+    ...factLines(me),
+    ...(me.cv ? [`- CV (PDF): ${site.url}${me.cv}`] : []),
+    ...me.links.map((l) => `- ${l.label}: ${l.url}`),
+    '',
+    ...(me.hire?.engagements.length ? ['## Open to', '', ...me.hire.engagements.map((e) => `- ${e}`), ''] : []),
+    ...(me.hire?.roles.length ? ['## Roles', '', ...me.hire.roles.map((r) => `- ${r}`), ''] : []),
+    '## What I can do for a team',
+    '',
+    ...expertiseLines(me),
+    '## Selected work',
+    '',
+    ...projects.map(item),
+    ...(me.publications.length ? [`- [Publications](${site.url}/publications.md): ${me.publications.length} peer-reviewed studies`] : []),
+    `- [Experience](${site.url}/experience.md): Work history and education`,
+    '',
+  ].join('\n');
+}
+
 /** /projects.md: every project with its facts, as Markdown. */
 export async function projectsMarkdown() {
   const { me } = await about();

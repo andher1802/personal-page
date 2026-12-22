@@ -1,0 +1,103 @@
+---
+// The page for recruiters and companies: what this person can be hired for, the proof, and how to get in touch.
+// Its facts come from `hire` in the profile; its heading and description from `hire` in the site settings.
+import Base from '../layouts/Base.astro';
+import Expertise from '../components/Expertise.astro';
+import ProjectGrid from '../components/ProjectGrid.astro';
+import { site } from '../site.config';
+import { allProjects, getProfile } from '../lib/content';
+import { currentJob, degree, shortOrg } from '../lib/profile';
+
+const { data: me } = await getProfile();
+const hire = me.hire;
+const projects = (await allProjects()).slice(0, 3);
+const job = currentJob(me);
+const top = me.education[0];
+const linkedin = me.links.find((l) => /linkedin/i.test(l.label));
+const years = me.highlights.find((h) => /experience/i.test(h.label));
+
+const facts = [
+  ['Open to', hire?.engagements.join('. ')],
+  ['Work mode', hire?.workMode],
+  ['Work authorization', hire?.authorization],
+  ['Based in', me.location],
+  ['Now', job && `${job.title} at ${shortOrg(job.org)}`],
+  ['Experience', years && `${years.value}${years.note ? ` in ${years.note.toLowerCase()}` : ''}`],
+  ['Education', top && `${degree(top)}, ${shortOrg(top.org)}`],
+  ['Languages', me.languages.map((l) => `${l.name} (${l.level})`).join(', ')],
+].filter((row): row is [string, string] => Boolean(row[1]));
+---
+<Base title={site.hire.title} crumbs={[{ name: 'Work with me', href: '/work-with-me/' }]} kind="ContactPage" description={site.hire.description} markdown="/work-with-me.md">
+  <header class="band page-head">
+    <div>
+      <h1>{site.hire.heading}</h1>
+      <p>{me.tagline}</p>
+      <p class="actions">
+        <a class="button solid" href={`mailto:${me.email}`}>E-mail me</a>
+        {me.cv && <a class="button" href={me.cv}>Download CV</a>}
+        {linkedin && <a class="button" href={linkedin.url} rel="me">LinkedIn</a>}
+      </p>
+    </div>
+  </header>
+
+  <section class="band" aria-labelledby="glance">
+    <div class="glance">
+      <div>
+        <h2 id="glance">At a glance</h2>
+        <dl>
+          {facts.map(([name, value]) => <div><dt class="label">{name}</dt><dd>{value}</dd></div>)}
+        </dl>
+      </div>
+      {hire && hire.roles.length > 0 && (
+        <div>
+          <h2>Roles I fit</h2>
+          <ul class="plain roles">{hire.roles.map((r) => <li>{r}</li>)}</ul>
+          <p class="note">Each one draws on the same core: {me.domains.slice(0, 4).join(', ').toLowerCase()}.</p>
+        </div>
+      )}
+    </div>
+  </section>
+
+  <section class="band tinted" aria-labelledby="offer">
+    <div>
+      <div class="section-head"><h2 id="offer">What I can do for your team</h2><a href="/experience/">Full experience</a></div>
+      <Expertise />
+    </div>
+  </section>
+
+  <section class="band" aria-labelledby="work">
+    <div>
+      <div class="section-head"><h2 id="work">Selected work</h2><a href="/projects/">All projects</a></div>
+      <ProjectGrid projects={projects} level="h3" columns={3} lead={false} />
+      {me.publications.length > 0 && <p class="more"><a href="/publications/">{me.publications.length} peer-reviewed publications</a>, each with its DOI.</p>}
+    </div>
+  </section>
+
+  <section class="band tinted" aria-labelledby="touch">
+    <div class="touch">
+      <h2 id="touch">Get in touch</h2>
+      <p>Tell me about the role or the project, and I will answer by e-mail.</p>
+      <p><a class="mail" href={`mailto:${me.email}`}>{me.email}</a></p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px !important; }
+  .glance { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: clamp(32px, 6vw, 88px); }
+  h2 { margin-bottom: 20px; }
+  .section-head h2 { margin-bottom: 0; }
+  dl { margin: 0; border-top: 1px solid var(--line); }
+  dl div { display: grid; grid-template-columns: 11em minmax(0, 1fr); gap: 16px; align-items: baseline; padding-block: 12px; border-bottom: 1px solid var(--line); }
+  dd { margin: 0; }
+  .roles { border-top: 1px solid var(--line); }
+  .roles li { padding-block: 12px; border-bottom: 1px solid var(--line); font-family: var(--display); font-stretch: var(--display-stretch); font-weight: var(--display-weight); font-size: 1.1rem; }
+  .note { margin: 16px 0 0; color: var(--muted); font-size: 0.9375rem; }
+  .more { margin: clamp(28px, 4vw, 44px) 0 0; }
+  .touch p { margin: 0 0 10px; max-width: 60ch; }
+  .mail { font-size: clamp(1.1rem, 0.9rem + 1vw, 1.5rem); overflow-wrap: anywhere; }
+  @media (max-width: 800px) {
+    .glance { grid-template-columns: minmax(0, 1fr); }
+    dl div { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  }
+</style>

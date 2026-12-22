@@ -4,8 +4,8 @@ import type { CollectionEntry } from 'astro:content';
 import ProjectMap from './ProjectMap.astro';
 import { excerpt, getProfile, titleOf } from '../lib/content';
 import { publicationOf } from '../lib/profile';
-interface Props { projects: CollectionEntry<'projects'>[]; level?: 'h2' | 'h3'; columns?: 2 | 3 }
-const { projects, level: Heading = 'h2', columns = 2 } = Astro.props;
+interface Props { projects: CollectionEntry<'projects'>[]; level?: 'h2' | 'h3'; columns?: 2 | 3; /** false: every card the same size, with no wide first one. */ lead?: boolean }
+const { projects, level: Heading = 'h2', columns = 2, lead = true } = Astro.props;
 const { data: me } = await getProfile();
 /** The facts under a card: who did what with which tools, and where it was published. */
 const facts = (p: CollectionEntry<'projects'>) => {
@@ -20,11 +20,11 @@ const facts = (p: CollectionEntry<'projects'>) => {
 ---
 <ul class="plain" style={`--columns:${columns}`}>
   {projects.map((p, i) => (
-    <li>
-      {p.data.map ? <ProjectMap project={p} mode="card" /> : p.data.image && <Image src={p.data.image} alt={p.data.imageAlt} width={i ? 640 : 1000} height={i ? 480 : 750} fit="cover" position="top" loading={i ? 'lazy' : 'eager'} />}
+    <li class:list={{ lead: lead && i === 0 }}>
+      {p.data.map ? <ProjectMap project={p} mode="card" /> : p.data.image && <Image src={p.data.image} alt={p.data.imageAlt} width={i || !lead ? 640 : 1000} height={i || !lead ? 480 : 750} fit="cover" position="top" loading={i ? 'lazy' : 'eager'} />}
       <div>
         <Heading><a href={`/projects/${p.id}/`}>{titleOf(p)}</a></Heading>
-        <p>{excerpt(p, i ? 170 : 320)}</p>
+        <p>{excerpt(p, i || !lead ? 170 : 320)}</p>
         <dl>{facts(p).map(([name, value]) => <div><dt class="label">{name}</dt><dd>{value}</dd></div>)}</dl>
       </div>
     </li>
@@ -34,12 +34,12 @@ const facts = (p: CollectionEntry<'projects'>) => {
   /* The newest project leads at full width; the rest follow in pairs. */
   ul { display: grid; grid-template-columns: repeat(var(--columns), minmax(0, 1fr)); gap: clamp(32px, 4vw, 56px) clamp(28px, 3.5vw, 44px); }
   li { position: relative; }
-  li:first-child { grid-column: 1 / -1; display: grid; grid-template-columns: 3fr 2fr; gap: clamp(20px, 4vw, 56px); align-items: center; }
+  li.lead { grid-column: 1 / -1; display: grid; grid-template-columns: 3fr 2fr; gap: clamp(20px, 4vw, 56px); align-items: center; }
   li :global(.pmap) { aspect-ratio: 4 / 3; border-radius: var(--corners); overflow: hidden; }
   img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; object-position: top; border-radius: var(--corners); }
-  li:not(:first-child) > div { padding-top: 18px; }
+  li:not(.lead) > div { padding-top: 18px; }
   h2, h3 { font-size: 1.35rem; line-height: 1.22; }
-  li:first-child :is(h2, h3) { font-size: clamp(1.45rem, 1.1rem + 1.2vw, 2rem); }
+  li.lead :is(h2, h3) { font-size: clamp(1.45rem, 1.1rem + 1.2vw, 2rem); }
   a { color: var(--ink); text-decoration: none; }
   a::after { content: ''; position: absolute; inset: 0; z-index: 3; }
   li:hover a { color: var(--accent); text-decoration: underline; }
@@ -51,6 +51,6 @@ const facts = (p: CollectionEntry<'projects'>) => {
     ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
   @media (max-width: 700px) {
-    ul, li:first-child { grid-template-columns: minmax(0, 1fr); }
+    ul, li.lead { grid-template-columns: minmax(0, 1fr); }
   }
 </style>

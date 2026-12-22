@@ -126,6 +126,15 @@ const profile = defineCollection({
       cv: z.string().optional(),
       location: z.string().optional(), // "Berlin, Germany"
       openTo: z.string().optional(), // what you want to be contacted for; shown in the footer and to AI agents
+      // The "Work with me" page: what you can be hired for, and where.
+      hire: z
+        .object({
+          roles: z.array(z.string()).default([]), // job titles you fit, as a recruiter would search for them
+          engagements: z.array(z.string()).default([]), // "Full-time roles", "Consulting projects"
+          workMode: z.string().optional(), // "Remote, from Berlin"
+          authorization: z.string().optional(), // "Authorized to work in Germany"
+        })
+        .optional(),
       links: z.array(link),
       domains: z.array(z.string()), // the fields you work in, most important first
       highlights: z.array(z.object({ label: z.string(), value: z.string(), note: z.string().optional(), url: z.string().optional() })).default([]),

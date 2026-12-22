@@ -20,7 +20,7 @@ const list = {
   })),
 };
 ---
-<Base title="Projects" kind="CollectionPage" description={intro} markdown="/projects.md" schema={[list]}>
+<Base title="Geospatial Data Engineering and Data Science Projects" crumbs={[{ name: 'Projects', href: '/projects/' }]} kind="CollectionPage" description={intro} markdown="/projects.md" schema={[list]}>
   <header class="band page-head"><div><h1>Projects</h1><p>{intro}</p></div></header>
   <div class="band"><ProjectGrid projects={projects} /></div>
 </Base>

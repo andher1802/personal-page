@@ -7,6 +7,7 @@ takeaways:
   - "Ingest geospatial data from S3 with serverless DuckDB jobs"
   - "Run analytical transformations inside PostGIS with dbt"
 date: 2025-11-28
+updated: 2026-12-22
 series: cloud-native-geospatial
 part: 0
 cover: layers
@@ -29,11 +30,11 @@ We have broken this journey down into three distinct phases. You can read the en
 
 ### [Part 1: The Foundation – Building a Production-Ready API](/blog/geospatial_data_engineering/page_1/)
 - Focus: Software Engineering & Architecture.
-- What you’ll build: A structured FastAPI application with Poetry dependency management, PostGIS integration using GeoAlchemy2, and a comprehensive Pytest suite with database mocking.
+- What you’ll build: A structured FastAPI application with Poetry dependency management, PostGIS integration using GeoAlchemy2, a Docker image that solves GDAL dependency hell, and a Pytest suite with database mocking.
 
-### [Part 2: The Infrastructure – Dockerizing GDAL and Deploying with Helm](/blog/geospatial_data_engineering/page_2/)
+### [Part 2: The Infrastructure – CI/CD and Deploying with Helm](/blog/geospatial_data_engineering/page_2/)
 - Focus: DevOps & Cloud Deployment.
-- What you’ll build: A production-hardened Docker image that solves GDAL dependency hell, a self-healing Helm chart with Init Containers for migrations, and a CircleCI pipeline that runs integration tests against live databases.
+- What you’ll build: A CircleCI pipeline that runs integration tests against a live database, and a Helm chart with Init Containers for migrations that deploys to Minikube and Google Kubernetes Engine.
 
 ### [Part 3: The Pipeline – Serverless ETL with DuckDB and dbt](/blog/geospatial_data_engineering/page_3/)
 - Focus: Data Engineering & Analytics.

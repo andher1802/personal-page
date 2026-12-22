@@ -1,6 +1,7 @@
 ---
 title: "📈 Interpreting a Logistic Regression Model Using R"
 date: 2023-12-19
+updated: 2026-12-22
 cover: odds
 tags:
   - "Statistics"
@@ -89,7 +90,7 @@ str(input_dataset)
  $ Gender         : Factor w/ 2 levels "Female","Male": 2 2 1 1 2 2 ...
  $ Age            : int  19 35 26 27 19 27 ...
  $ EstimatedSalary: int  19000 20000 43000 57000 76000 58000 ...
- $ Purchased      : int  0 0 0 0 0 0 ...
+ $ Purchased      : Factor w/ 2 levels "0","1": 1 1 1 1 1 1 ...
 ```
 And get a statistical summary:
 

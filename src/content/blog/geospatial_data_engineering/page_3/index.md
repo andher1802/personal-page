@@ -7,6 +7,7 @@ takeaways:
   - "Build dbt staging and intermediate models that compute building bounding boxes with PostGIS."
   - "Run dbt as a Kubernetes Job with Helm, passing database credentials through Secrets."
 date: 2025-11-28
+updated: 2026-12-22
 listed: false
 series: cloud-native-geospatial
 part: 3
@@ -87,7 +88,7 @@ def query_open_buildings(filter_polygon_wkt: str, confidence: float = 0.75) -> N
             confidence,
             area_in_meters as area_meters
         FROM read_parquet('{s3_url}')
-        {spatial_filter} AND (confidence > {confidence});
+        {spatial_filter} AND (confidence > {confidence} OR confidence IS NULL);
     """
     con.sql(query)
 ```
@@ -123,7 +124,7 @@ def get_building_footprints(
     return build_response(query.all())
 ```
 
-By combining DuckDB's fast columnar processing with PostGIS's robust indexing, we have created a highly efficient hybrid data architecture. Our application stays lightweight, but it has access to a petabyte-scale dataset the moment a user asks for it.
+By combining DuckDB's fast columnar processing with PostGIS's robust indexing, we have created a highly efficient hybrid data architecture. Our application stays lightweight, but it has access to terabytes of global building data the moment a user asks for it.
 
 ### Step 4. Testing the ingestion pipeline via Postman
 
@@ -268,7 +269,7 @@ In this tutorial, we are adding dbt (data build tool) to our stack. dbt allows u
 This tool will be stored in a different repo, following good practices: the code for the dbt transformation pipeline is independent from the main app, but they will be deployed together via a Kubernetes Job, which will connect to the database via Kubernetes Secret credentials. The GitHub repo for dbt_geoproject is at the following link: [dbt_geoproject](https://github.com/geotechblogs/dbt_geoproject) 
 
 ### 1. Setting Up dbt with Poetry
-First, we need to add dbt to our Python environment. Since we are using Poetry, we define our dependencies in pyproject.toml. We are installing dbt-core along with the dbt-postgres adapter to communicate with our database.
+First, we need to add dbt to our Python environment. Since we are using Poetry, we define our dependencies in pyproject.toml. We are installing dbt along with the dbt-postgres adapter (which depends on dbt-core) to communicate with our database.
 
 ```toml
 [project]
@@ -298,7 +299,7 @@ sources:
 
 Next, we create a Staging Model. This is a 1-to-1 view of our raw source. It serves as a consistent entry point for all downstream transformations, protecting us if the raw table structure changes later.
 
-```yaml
+```sql
 -- models/staging/stg_raw_building_footprints.sql
 SELECT
     id,
@@ -368,7 +369,7 @@ Running dbt locally is easy (dbt run). Running it inside a Docker container, esp
 
 We created a dedicated Dockerfile for our dbt worker. We faced a specific challenge here: making Poetry play nicely with the system's Python environment so that dbt is executable globally without needing to activate a virtual environment manually inside the container.
 
-Here is how we solved it. We disabled virtual environment creation and manually appended the poetry path to PYTHONPATH to ensure Python can find our installed packages:
+Here is how we solved it. We disabled virtual environment creation, so Poetry installs dbt straight into the system Python and the `dbt` command is available everywhere in the container:
 
 ```Dockerfile
 # Dockerfile
@@ -377,9 +378,9 @@ Here is how we solved it. We disabled virtual environment creation and manually 
 ENV POETRY_VIRTUALENVS_CREATE=false
 WORKDIR /dbt
 
-# CRITICAL FIX B: Find the Poetry environment's site-packages path 
-# and add it to the global PYTHONPATH.
-RUN export PYTHONPATH="$(poetry env info --path)/lib/python3.11/site-packages:$PYTHONPATH"
+RUN pip install poetry
+COPY pyproject.toml poetry.lock ./
+RUN poetry install --no-root --only main
 
 # Dynamically generate profiles.yml from environment variables
 RUN echo "config: \n\
@@ -390,6 +391,7 @@ dbt_geospatial_project: \n\
       type: postgres \n\
       host: \"{{ env_var('DBT_HOST') }}\" \n\
       user: \"{{ env_var('DBT_USER') }}\" \n\
+      password: \"{{ env_var('DBT_PASS') }}\" \n\
       dbname: \"{{ env_var('DBT_NAME') }}\" \n\
       port: 5432 \n\
       schema: public \n\
@@ -398,14 +400,14 @@ dbt_geospatial_project: \n\
 ENTRYPOINT ["dbt"]
 ```
 
-Why this matters: This setup allows us to inject database credentials (DBT_HOST, DBT_USER) at runtime via Kubernetes secrets, rather than hardcoding them into a file.
+Why this matters: This setup allows us to inject database credentials (DBT_HOST, DBT_USER, DBT_PASS) at runtime via Kubernetes secrets, rather than hardcoding them into a file.
 
 ### 2. Deploying Transformations as Kubernetes Jobs
 Unlike our FastAPI service, which needs to be running 24/7, dbt transformations are batch processes—they start, do the work, and finish. In Kubernetes, the perfect resource for this is a Job.
 
 We created a new Helm chart dbt_geoproject_chart to manage this. The core of this chart is dbt-job.yaml. It spins up a pod, runs the dbt command, and then shuts down (with a time to live, or TTL, to clean up the history).
 
-Notice how we map the Kubernetes Secrets (created by our Postgres chart) directly to the environment variables our Dockerfile expects:
+Notice how we map a Kubernetes Secret (`postgres-db-secret`, which we create in step 4) directly to the environment variables our Dockerfile expects:
 
 ```yaml
 # dbt_geoproject_chart/templates/dbt-job.yaml
@@ -425,6 +427,11 @@ spec:
               secretKeyRef:
                 name: postgres-db-secret
                 key: PG_USER
+          - name: DBT_PASS
+            valueFrom:
+              secretKeyRef:
+                name: postgres-db-secret
+                key: PG_PASSWORD
           - name: DBT_HOST
             value: {{ .Values.postgres.host | quote }}
           - name: DBT_NAME
@@ -455,14 +462,26 @@ Once we have all the configuration ready, we only need to run our Kubernetes Job
 
 However, in this case there is an extra step: we rely on Kubernetes Secrets to set the Postgres database credentials. Therefore, I share the command, or you can also create a secrets.yaml file with the correct configuration.
 
-To get the password assigned in your cluster, you can run the following command
+To get the password that the PostgreSQL chart from Part 2 stored in your cluster, read it from that chart's Secret and decode it:
+
+```bash
+kubectl get secret geoproject-chart-postgresql -o jsonpath="{.data.password}" | base64 -d
+```
+
+Then create the Secret that the dbt Job reads:
+
+```bash
+kubectl create secret generic postgres-db-secret --from-literal=PG_USER=geoproject_user --from-literal=PG_PASSWORD=<YOUR-PASSWORD-PLAIN-TEXT> --from-literal=PG_DBNAME=geoproject_db
+```
+
+You can check it with:
 
 ```bash
 kubectl get secret postgres-db-secret -o yaml
 ```
 
 The output:
-```bash
+```yaml
 apiVersion: v1
 data:
   PG_DBNAME: <PG_DBNAME in base64 format>
@@ -476,11 +495,6 @@ metadata:
   resourceVersion: "259476"
   uid: f5f85cdf-9c48-454a-b235-4a3697f073bb
 type: Opaque
-```
-Then transform the PG_PASSWORD value from base64 to plain text and run the following command to set up your Kubernetes Secrets and your dbt Job correctly.
-
-```bash
-kubectl create secret generic postgres-db-secret --from-literal=PG_USER=geoproject_user --from-literal=PG_PASSWORD=<YOUR-PASSWORD-PLAIN-TEXT> --from-literal=PG_DBNAME=geoproject_db
 ```
 
 Then you can run your Helm job by running the helm command:
@@ -526,10 +540,10 @@ However, a software platform is never truly "finished." The foundation you have 
 
 ### References
 
-- Want to see the previous post? Read [Part 2: The Infrastructure – Dockerizing GDAL and Deploying with Helm](/blog/geospatial_data_engineering/page_2/)
+- Want to see the previous post? Read [Part 2: The Infrastructure – CI/CD and Deploying with Helm](/blog/geospatial_data_engineering/page_2/)
 - Or go to the main blog: [Building a Cloud-Native Geospatial Platform: From Localhost to Kubernetes](/blog/geospatial_data_engineering/main_page/)
 
 
 All code and documented commits for the application:
 - [Geotechblogs geoproject official repo](https://github.com/geotechblogs/geospatial_project)
-- [Geotechblogs dbt_configuration official repo](https://github.com/geotechblogs/dbt_geoproject)
+- [Geotechblogs dbt_geoproject official repo](https://github.com/geotechblogs/dbt_geoproject)

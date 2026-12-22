@@ -7,6 +7,7 @@ takeaways:
   - "Use an init container to wait for the database and run Alembic migrations before the app starts."
   - "Deploy the same Helm chart to Minikube and to Google Kubernetes Engine."
 date: 2025-11-28
+updated: 2026-12-22
 listed: false
 series: cloud-native-geospatial
 part: 2
@@ -49,7 +50,7 @@ In [.circleci/config.yml](https://github.com/geotechblogs/geospatial_project/blo
 Databases take time to boot. If your tests start immediately, they will fail. We added a crucial step to wait until the database is ready to accept connections before running the test suite.
 
 ```yaml
-        - run:
+      - run:
           name: "Wait for database"
           command: |
             until psql -h localhost -U user -d postgres -c ";"; do
@@ -88,23 +89,23 @@ Runs Migrations: It executes alembic upgrade head to apply schema changes automa
 
 ```yaml
         command: ["/bin/sh", "-c"]
-          args:
-            - |
-              # SHELL-BASED WAIT FOR DATABASE
-              echo "Waiting for PostgreSQL at $DB_HOST:$DB_PORT..."
-              # ... loop logic ...
-                if timeout 1 bash -c "cat < /dev/null > /dev/tcp/$DB_HOST/$DB_PORT"; then
-                  echo "DB connection successful."
-                  break
-                fi
-              # ...
-              echo "Database is ready. Running Alembic migrations."
-              /usr/local/bin/poetry run alembic -c geoproject/alembic/alembic.ini upgrade head
+        args:
+          - |
+            # SHELL-BASED WAIT FOR DATABASE
+            echo "Waiting for PostgreSQL at $DB_HOST:$DB_PORT..."
+            # ... loop logic ...
+              if timeout 1 bash -c "cat < /dev/null > /dev/tcp/$DB_HOST/$DB_PORT"; then
+                echo "DB connection successful."
+                break
+              fi
+            # ...
+            echo "Database is ready. Running Alembic migrations."
+            /usr/local/bin/poetry run alembic -c geoproject/alembic/alembic.ini upgrade head
 ```
 
 
 > [!INFO] Kubernetes Helm configuration
-> Kubernetes configuration with Helm consists mainly of Charts.yaml, Values.yaml, and templates. 
+> Kubernetes configuration with Helm consists mainly of `Chart.yaml`, `values.yaml`, and templates. 
 > However, there are other files needed that we don't cover here.
 > Please carefully check the GitHub repo [geoproject-charts](https://github.com/geotechblogs/geospatial_project/tree/26dfd91fc8cac0501f1d14a214b6ba1efad958bd/geoproject-charts) for all the info needed to deploy the app.
 
@@ -133,7 +134,7 @@ def run_migrations_online() -> None:
 This allows us to control the database connection entirely via environment variables in [geoproject/core/config.py](https://github.com/geotechblogs/geospatial_project/blob/26dfd91fc8cac0501f1d14a214b6ba1efad958bd/geoproject/core/config.py), making the app cloud-native and 12-factor compliant.
 
 ### 4. Checking our cluster ran the app effectively
-After your Helm configuration is ready, we can test it by running the following commands sequentially. Make sure you have set up an account on Docker Hub and that it is correctly configured. Kubernetes deployments are made directly from images stored in Docker repositories (e.g. Docker Hub, GKE, etc.).
+After your Helm configuration is ready, we can test it by running the following commands sequentially. Make sure you have set up an account on Docker Hub and that it is correctly configured. Kubernetes deployments are made directly from images stored in container registries (e.g. Docker Hub or Google Artifact Registry).
 
 ```bash
 docker build -t <YOUR-ACCOUNT-ID>/geoproject:latest . # building your docker image with the correct tag.
@@ -187,11 +188,11 @@ kubectl config current-context
 
 #### 3. Deploy
 
-Run the exact same Helm command you used locally. The chart will handle the rest—creating the Services, Deployments, and spinning up the Init Containers to migrate the database in the cloud.
+Deploy the same chart you used locally, changing only where the image comes from. The chart will handle the rest—creating the Services, Deployments, and spinning up the Init Containers to migrate the database in the cloud.
 
 ```bash
-helm upgrade --install geoproject ./geoproject-charts \
-    --set app.image.repository=gcr.io/<YOUR_PROJECT_ID>/geoproject \
+helm upgrade --install geoproject-chart ./geoproject-charts \
+    --set app.image.repository=<REGION>-docker.pkg.dev/<YOUR_PROJECT_ID>/<YOUR_REPOSITORY>/geoproject \
     --set app.image.tag=latest
 ```
 

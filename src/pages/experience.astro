@@ -1,0 +1,50 @@
+---
+import Base from '../layouts/Base.astro';
+import CareerGlobe from '../components/CareerGlobe.astro';
+import Timeline from '../components/Timeline.astro';
+import { getProfile } from '../lib/content';
+const { data: me } = await getProfile();
+---
+<Base title="Experience" kind="AboutPage" description={`Work experience, education, skills, awards and languages of ${me.fullName}, ${me.role.toLowerCase()}.`}>
+  <header class="band page-head">
+    <div>
+      <h1>Experience</h1>
+      <p>{me.role}</p>
+      {me.cv && <p><a class="button" href={me.cv}>Download CV</a></p>}
+    </div>
+  </header>
+  <div class="band">
+    <div class="story">
+      <div>
+        <section><h2>Work</h2><Timeline entries={me.work} kind="work" places={me.places} /></section>
+        <section><h2>Education</h2><Timeline entries={me.education} kind="education" places={me.places} /></section>
+      </div>
+      <CareerGlobe follow />
+    </div>
+  </div>
+  <section class="band tinted">
+    <div class="facts">
+      <div><h2>Skills</h2><ul class="plain">{me.skills.map((s) => <li>{s}</li>)}</ul></div>
+      <div><h2>Languages</h2><ul class="plain">{me.languages.map((l) => <li>{l.name}, {l.level}</li>)}</ul></div>
+      <div>
+        <h2>Awards</h2>
+        <ul class="plain">{me.awards.map((a) => <li>{a.url ? <a href={a.url}>{a.title}</a> : a.title}<br />{a.awarder}. {a.summary}</li>)}</ul>
+      </div>
+    </div>
+  </section>
+</Base>
+<style>
+  section > h2 { margin-bottom: 28px; }
+  section + section { margin-top: 64px; }
+  /* The globe stays in view and turns to the place of the entry being read. */
+  .story { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 420px); gap: clamp(28px, 4vw, 64px); align-items: start; }
+  .story :global(.globe) { position: sticky; top: 88px; height: min(560px, calc(100dvh - 120px)); background: var(--field); border-radius: var(--corners); }
+  .story :global(li) { grid-template-columns: minmax(0, 1fr); }
+  @media (max-width: 900px) {
+    .story { grid-template-columns: minmax(0, 1fr); }
+    .story :global(.globe) { order: -1; top: 100px; z-index: 4; height: 34dvh; min-height: 220px; margin-inline: calc(-1 * var(--gutter)); border-radius: 0; }
+  }
+  .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 36px; }
+  .facts li { padding-block: 10px; border-top: 1px solid var(--line); }
+  .facts ul { margin-top: 18px; }
+</style>

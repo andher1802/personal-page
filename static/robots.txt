@@ -1,4 +1,0 @@
-User-agent: *
-Allow: /
-
-Sitemap: https://andher1802.github.io/personal-page/sitemap.xml

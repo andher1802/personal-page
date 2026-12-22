@@ -1,0 +1,63 @@
+---
+// The career globe. `tour` adds the step-through panel (home page);
+// `follow` makes it track the timeline entry being read (experience page).
+import 'maplibre-gl/dist/maplibre-gl.css';
+import '../styles/maps.css';
+import CareerMap from './CareerMap.astro';
+import { site } from '../site.config';
+import { career } from '../lib/career';
+import { getProfile } from '../lib/content';
+interface Props { tour?: boolean; follow?: boolean }
+const { tour = false, follow = false } = Astro.props;
+const { steps } = career((await getProfile()).data);
+const now = steps.at(-1)!;
+---
+<div class="globe" data-map="/career-map.json" data-style={site.map.style} data-tour={tour && site.home.tour ? '' : undefined} data-follow={follow ? '' : undefined}>
+  <div class="poster"><CareerMap caption={false} /></div>
+  <div class="gl"></div>
+  <div class="hud">
+    <p class="place"><b data-hud="place">{now.place}</b> <span class="coords" data-hud="coords">{now.coords}</span></p>
+    {tour && (
+      <p class="title" data-hud="title">{now.title}</p>
+      <p class="org"><span data-hud="org">{now.org}</span>, <span data-hud="when">{now.when}</span></p>
+      <div class="steps">
+        {steps.map((s, i) => (
+          <button type="button" data-go={i} aria-label={`${s.year}: ${s.title}, ${s.place}`} aria-current={i === steps.length - 1 ? 'step' : undefined}><i></i></button>
+        ))}
+      </div>
+      <div class="controls">
+        <button type="button" data-act="prev" aria-label="Previous step">←</button>
+        <button type="button" data-act="play">Play</button>
+        <button type="button" data-act="next" aria-label="Next step">→</button>
+      </div>
+    )}
+  </div>
+</div>
+<script>
+  import '../scripts/maps';
+</script>
+<style>
+  .globe { background: transparent; }
+  .globe::before { display: none; }
+  .poster { position: absolute; inset: 0; display: grid; place-items: center; transition: opacity 0.6s; }
+  .poster :global(figure) { width: 100%; }
+  .globe[data-state='ready'] .poster { opacity: 0; }
+  .hud { position: absolute; left: 20px; bottom: 20px; z-index: 2; width: min(360px, calc(100% - 40px)); padding: 14px 16px; background: rgb(5 8 12 / 0.78); border: 1px solid var(--map-line); border-radius: var(--corners); color: #e8eef4; }
+  .globe[data-follow] .hud { inset: 16px auto auto 16px; width: auto; padding: 8px 12px; }
+  .hud p { margin: 0; }
+  .place b { font-family: var(--display); font-weight: var(--display-weight); font-stretch: var(--display-stretch); font-size: 1.25rem; margin-right: 8px; }
+  .hud .coords { color: var(--heat-4); }
+  .title { margin-top: 6px !important; font-weight: 600; }
+  .org { font-size: 0.875rem; color: var(--map-label); }
+  .steps { display: flex; margin: 10px -4px 0; }
+  .steps button { flex: 1; height: 30px; padding: 0 2px; background: none; border: 0; }
+  .steps i { display: block; height: 4px; border-radius: 2px; background: var(--map-line); }
+  .steps button[aria-current] i { background: var(--heat-4); }
+  .steps button:hover i { background: var(--map-accent); }
+  .controls { display: flex; gap: 8px; margin-top: 4px; }
+  .controls button { min-width: 44px; min-height: 40px; padding: 0 12px; background: none; border: 1px solid var(--map-line); border-radius: var(--corners); color: inherit; font-size: 0.875rem; }
+  .controls button:hover { border-color: var(--map-accent); }
+  /* The panel's buttons do nothing until the globe is drawn. */
+  .globe:not([data-state='ready']) :is(.steps, .controls) { visibility: hidden; }
+  .globe[data-state='failed'] :is(.steps, .controls) { display: none; }
+</style>

@@ -1,0 +1,39 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import Cover from './Cover.astro';
+import { day, excerpt, titleOf } from '../lib/content';
+interface Props { posts: CollectionEntry<'blog'>[]; level?: 'h2' | 'h3' }
+const { posts, level: Heading = 'h2' } = Astro.props;
+---
+<ul class="plain">
+  {posts.map((p) => (
+    <li>
+      <time datetime={p.data.date.toISOString().slice(0, 10)}>{day(p.data.date)}</time>
+      <div>
+        <Heading><a href={`/blog/${p.id}/`}>{titleOf(p)}</a></Heading>
+        <p>{excerpt(p)}</p>
+      </div>
+      {p.data.cover
+        ? <Cover kind={p.data.cover} id={p.id} decorative />
+        : p.data.image && <Image src={p.data.image} alt="" width={480} height={320} fit="cover" />}
+    </li>
+  ))}
+</ul>
+<style>
+  li { position: relative; display: grid; grid-template-columns: 7.5rem minmax(0, 1fr) 240px; gap: 12px 28px; align-items: start; padding-block: 26px; border-top: 1px solid var(--line); --cover-ratio: 16 / 10; }
+  li:last-child { border-bottom: 1px solid var(--line); }
+  h2, h3 { font-size: 1.3rem; line-height: 1.25; }
+  h2 a, h3 a { color: var(--ink); text-decoration: none; }
+  h2 a::after, h3 a::after { content: ''; position: absolute; inset: 0; }
+  li:hover :is(h2, h3) a { color: var(--accent); text-decoration: underline; }
+  li:hover :global(.cover) { border-color: var(--map-accent); }
+  p { margin: 8px 0 0; color: var(--muted); max-width: 64ch; }
+  time { color: var(--muted); font-size: 0.9375rem; padding-top: 3px; }
+  img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: var(--corners); }
+  @media (max-width: 760px) {
+    li { grid-template-columns: minmax(0, 1fr) 104px; gap: 6px 16px; --cover-ratio: 1; }
+    time { grid-column: 1 / -1; }
+    img { aspect-ratio: 1; }
+  }
+</style>

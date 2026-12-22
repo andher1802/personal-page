@@ -1,0 +1,10 @@
+---
+import Base from '../../layouts/Base.astro';
+import { allTags } from '../../lib/content';
+const tags = await allTags();
+---
+<Base title="Topics" kind="CollectionPage" noindex description="All topics covered by posts and projects.">
+  <header class="band page-head"><div><h1>Topics</h1></div></header>
+  <div class="band"><ul class="tags big">{tags.map((t) => <li><a href={`/tags/${t.slug}/`}>{t.name}</a> <span class="muted">{t.posts.length + t.projects.length}</span></li>)}</ul></div>
+</Base>
+<style>.big { font-size: 1.125rem; gap: 10px 32px; }</style>

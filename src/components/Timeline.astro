@@ -1,0 +1,37 @@
+---
+import type { Entry } from '../content.config';
+import { markdown, month } from '../lib/content';
+import { coords } from '../lib/career';
+// `kind` ties each entry to its step on the career globe.
+interface Props { entries: Entry[]; kind: 'work' | 'education'; places: Record<string, [number, number]> }
+const { entries, kind, places } = Astro.props;
+---
+<ol class="plain">
+  {entries.map((e, i) => (
+    <li data-step={`${kind}:${i}`}>
+      <p class="when">
+        {month(e.start)} to {month(e.end)}
+        {e.place && <span class="coords">{e.place}<br />{coords(places[e.place])}</span>}
+      </p>
+      <div>
+        <h3>{e.title}</h3>
+        <p class="org">{e.url ? <a href={e.url}>{e.org}</a> : e.org}</p>
+        <div class="text" set:html={markdown(e.summary)} />
+        {e.link && <a href={e.link.url}>{e.link.label}</a>}
+      </div>
+    </li>
+  ))}
+</ol>
+<style>
+  li { display: grid; grid-template-columns: 11rem minmax(0, 1fr); gap: 6px 32px; padding-block: 30px; border-top: 1px solid var(--line); }
+  .when { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .when .coords { display: block; margin-top: 6px; font-weight: 400; }
+  li { transition: border-color 0.3s; }
+  li.here { border-top-color: var(--accent); }
+  li.here .coords { color: var(--accent); }
+  .org { margin: 4px 0 0; color: var(--muted); }
+  .text { max-width: 72ch; }
+  .text :global(ul) { padding-left: 1.1em; }
+  .text :global(li) { margin-block: 0.5em; }
+  @media (max-width: 760px) { li { grid-template-columns: minmax(0, 1fr); } }
+</style>

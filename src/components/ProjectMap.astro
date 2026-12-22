@@ -1,0 +1,44 @@
+---
+// A project's map. `card` is a still preview that orbits on hover; `page` can be explored.
+// The drawing itself is done by src/scripts/maps.ts from /maps/<project>.json.
+import 'maplibre-gl/dist/maplibre-gl.css';
+import '../styles/maps.css';
+import type { CollectionEntry } from 'astro:content';
+import { site } from '../site.config';
+import { projectMap } from '../lib/geo';
+interface Props { project: CollectionEntry<'projects'>; mode: 'card' | 'page' }
+const { project, mode } = Astro.props;
+const spec = project.data.map!;
+const { legend } = projectMap(spec);
+---
+<figure class:list={['pmap', mode]}>
+  <div class="frame" data-map={`/maps/${project.id}.json`} data-style={site.map.style} data-mode={mode} role={mode === 'card' ? 'img' : 'group'} aria-label={`Map. ${spec.caption}`}>
+    <div class="gl"></div>
+    <p class="fallback">This map needs WebGL, which this browser has turned off.</p>
+  </div>
+  {mode === 'page' && (
+    <figcaption>
+      {legend && (
+        <p class="legend">
+          <span>{legend.unit}</span>
+          <span class="ramp"><b>{legend.low}</b><i></i><b>{legend.high}</b></span>
+        </p>
+      )}
+      <p>{spec.caption}</p>
+    </figcaption>
+  )}
+</figure>
+<script>
+  import '../scripts/maps';
+</script>
+<style>
+  figure { margin: 0; }
+  .frame { width: 100%; height: 100%; }
+  .page .frame { height: clamp(380px, 68vh, 680px); }
+  figcaption { display: flex; flex-wrap: wrap; gap: 8px 40px; align-items: baseline; padding: 14px var(--gutter) 0; max-width: calc(1180px + 2 * var(--gutter)); margin-inline: auto; font-size: 0.9375rem; }
+  figcaption p { margin: 0; max-width: 78ch; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; font-weight: 600; }
+  .ramp { display: flex; align-items: center; gap: 8px; font-family: var(--mono); font-weight: 400; }
+  .ramp i { width: 120px; height: 10px; border-radius: 2px; background: linear-gradient(to right, var(--heat-1), var(--heat-2) 40%, var(--heat-3) 70%, var(--heat-4)); }
+  .ramp b { font-weight: 500; }
+</style>

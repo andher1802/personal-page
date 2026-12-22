@@ -1,0 +1,193 @@
+---
+import 'katex/dist/katex.min.css';
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import type { MarkdownHeading } from 'astro';
+import Base from './Base.astro';
+import Cover from '../components/Cover.astro';
+import { coverAlt } from '../lib/covers';
+import ProjectMap from '../components/ProjectMap.astro';
+import { projectMap } from '../lib/geo';
+import { allPosts, day, excerpt, plainTitle, tagSlug, titleOf, wordCount } from '../lib/content';
+import { site } from '../site.config';
+interface Props { entry: CollectionEntry<'blog'> | CollectionEntry<'projects'>; headings?: MarkdownHeading[] }
+const { entry, headings = [] } = Astro.props;
+const { data } = entry;
+const isPost = entry.collection === 'blog';
+const section = isPost ? { name: 'Blogs', href: '/blog/' } : { name: 'Projects', href: '/projects/' };
+const path = `${section.href}${entry.id}/`;
+const cover = entry.collection === 'blog' ? entry.data.cover : undefined;
+const takeaways = entry.collection === 'blog' ? entry.data.takeaways : [];
+const contents = headings.filter((h) => h.depth === 2);
+const description = excerpt(entry, 155);
+const person = { '@id': `${site.url}/#person` };
+const about = {
+  '@type': isPost ? 'BlogPosting' : 'CreativeWork',
+  '@id': `${site.url}${path}#content`,
+  [isPost ? 'headline' : 'name']: titleOf(entry),
+  description,
+  url: `${site.url}${path}`,
+  mainEntityOfPage: { '@id': `${site.url}${path}` },
+  datePublished: data.date.toISOString(),
+  dateModified: (data.updated ?? data.date).toISOString(),
+  author: person,
+  publisher: person,
+  inLanguage: site.lang,
+  keywords: data.tags.join(', '),
+  wordCount: wordCount(entry),
+  license: site.license.url,
+  ...(cover && { image: `${site.url}/covers/${entry.id}.png` }),
+  ...('link' in data && data.link && { isBasedOn: data.link }),
+  ...(takeaways.length && { abstract: takeaways.join(' ') }),
+};
+const map = entry.collection === 'projects' && entry.data.map ? projectMap(entry.data.map) : undefined;
+const series = entry.collection === 'blog' && entry.data.series
+  ? (await allPosts()).filter((p) => p.data.series === entry.data.series).sort((a, b) => a.data.part - b.data.part)
+  : [];
+---
+<Base
+  title={titleOf(entry)}
+  description={description}
+  image={data.image}
+  imageAlt={cover ? coverAlt[cover] : data.imageAlt}
+  card={cover ? `/covers/${entry.id}.png` : undefined}
+  article={isPost ? { published: data.date, modified: data.updated, tags: data.tags } : undefined}
+  crumbs={[section, { name: titleOf(entry), href: path }]}
+  schema={[about]}
+  markdown={`${section.href}${entry.id}.md`}
+>
+  <article data-pagefind-body>
+    <header class="band page-head">
+      <div class:list={{ 'with-cover': cover }}>
+        <div>
+          <p class="back" data-pagefind-ignore><a href={section.href}>{section.name}</a></p>
+          <h1 data-pagefind-meta="title">{titleOf(entry)}</h1>
+          {isPost && (
+            <p>
+              <time datetime={data.date.toISOString().slice(0, 10)}>{day(data.date)}</time>, {Math.max(1, Math.round(wordCount(entry) / 220))} min read
+              {data.updated && <>, updated <time datetime={data.updated.toISOString().slice(0, 10)}>{day(data.updated)}</time></>}
+            </p>
+          )}
+          {'link' in data && data.link && <p><a class="button" href={data.link}>View the source: {new URL(data.link).hostname.replace('www.', '')}</a></p>}
+        </div>
+        {cover && <Cover kind={cover} id={entry.id} />}
+      </div>
+    </header>
+    {map && entry.collection === 'projects' && <div class="mapband" data-pagefind-ignore><ProjectMap project={entry} mode="page" /></div>}
+    <div class="band">
+      <div class="columns">
+        <div class="prose">
+          {takeaways.length > 0 && (
+            <section class="keypoints" aria-labelledby="key-points">
+              <h2 id="key-points">Key points</h2>
+              <ul>{takeaways.map((t) => <li>{t}</li>)}</ul>
+            </section>
+          )}
+          <slot />
+        </div>
+        <aside data-pagefind-ignore>
+          {!map && !cover && data.image && <Image src={data.image} alt={data.imageAlt} width={760} />}
+          {contents.length > 2 && (
+            <nav aria-label="On this page">
+              <h2 class="first">On this page</h2>
+              <ol class="plain">{contents.map((h) => <li><a href={`#${h.slug}`}>{plainTitle(h.text)}</a></li>)}</ol>
+            </nav>
+          )}
+          {map && map.rows.length > 0 && (
+            <h2 class="first">On the map</h2>
+            <dl>{map.rows.map((r) => <div><dt>{r.name}</dt><dd>{r.label}</dd></div>)}</dl>
+          )}
+          {series.length > 1 && (
+            <nav aria-label="Posts in this series">
+              <h2>In this series</h2>
+              <ol class="plain">
+                {series.map((p) => <li>{p.id === entry.id ? <strong aria-current="page">{titleOf(p)}</strong> : <a href={`/blog/${p.id}/`}>{titleOf(p)}</a>}</li>)}
+              </ol>
+            </nav>
+          )}
+          <h2>Topics</h2>
+          <ul class="tags">{data.tags.map((t) => <li><a href={`/tags/${tagSlug(t)}/`}>{t}</a></li>)}</ul>
+        </aside>
+      </div>
+    </div>
+  </article>
+</Base>
+
+<script>
+  for (const pre of document.querySelectorAll<HTMLPreElement>('.prose pre:not(:has(> code.language-mermaid))')) {
+    pre.tabIndex = 0;
+    const box = document.createElement('div');
+    const button = document.createElement('button');
+    box.className = 'code';
+    button.type = 'button';
+    button.textContent = 'Copy';
+    pre.replaceWith(box);
+    box.append(pre, button);
+    button.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(pre.innerText);
+        button.textContent = 'Copied';
+      } catch {
+        button.textContent = 'Copy failed';
+      }
+      setTimeout(() => (button.textContent = 'Copy'), 1600);
+    });
+  }
+  // The diagram library is large, so only posts with diagrams fetch it.
+  const diagrams = [...document.querySelectorAll<HTMLElement>('pre:has(> code.language-mermaid)')];
+  if (diagrams.length) {
+    const { default: mermaid } = await import('mermaid');
+    // Diagrams are drawn in the map colours of the palette, like the covers and maps.
+    const probe = document.body.appendChild(document.createElement('i'));
+    const colour = (name: string) => {
+      probe.style.color = `var(${name})`;
+      return getComputedStyle(probe).color;
+    };
+    const [field, land, road, line, label, text] = ['--field', '--map-land', '--map-road', '--map-line', '--map-label', '--on-field'].map(colour);
+    probe.remove();
+    mermaid.initialize({
+      startOnLoad: false,
+      theme: 'base',
+      themeVariables: {
+        darkMode: true, background: field, fontFamily: getComputedStyle(document.body).fontFamily, fontSize: '15px',
+        primaryColor: road, primaryTextColor: text, primaryBorderColor: label, secondaryColor: land, tertiaryColor: field,
+        lineColor: label, textColor: text, titleColor: text, clusterBkg: land, clusterBorder: line, edgeLabelBackground: field,
+      },
+    });
+    // Per-box `style X fill:...` lines are written for a white page and would be unreadable here.
+    const source = (pre: HTMLElement) => (pre.textContent ?? '').replace(/^\s*style\s+\S+\s+fill:.*$/gm, '');
+    for (const [i, pre] of diagrams.entries()) {
+      try {
+        const { svg } = await mermaid.render(`diagram-${i}`, source(pre));
+        pre.innerHTML = svg;
+        pre.dataset.language = 'mermaid';
+      } catch (error) {
+        console.error('Diagram could not be drawn', error); // the source stays readable
+      }
+    }
+  }
+</script>
+
+<style>
+  .back { margin: 0 0 14px !important; font-size: 1rem !important; }
+  h1 { max-width: 24ch; font-size: clamp(1.9rem, 1.3rem + 2.4vw, 3rem); }
+  .columns { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: clamp(32px, 6vw, 88px); }
+  .mapband { background: var(--field); color: var(--on-field); padding-bottom: 18px; }
+  aside h2 { font-size: 1.05rem; margin: 30px 0 8px; }
+  aside h2.first { margin-top: 0; }
+  dl { margin: 0; }
+  dl div { display: flex; justify-content: space-between; gap: 16px; padding-block: 8px; border-top: 1px solid var(--line); font-size: 0.9375rem; }
+  dd { margin: 0; font-family: var(--mono); white-space: nowrap; }
+  aside img { width: 100%; border-radius: var(--corners); }
+  .with-cover { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 440px); gap: clamp(24px, 4vw, 56px); align-items: center; }
+  .keypoints { margin-bottom: 2.2em; padding: 18px 22px; border: 1px solid var(--line); border-left: 3px solid var(--heat-3); border-radius: var(--corners); background: var(--tint); }
+  .keypoints h2 { margin: 0 0 8px; font-size: 1.05rem; }
+  .keypoints ul { margin: 0; padding-left: 1.1em; }
+  .prose :global(:is(h2, h3, h4)) { scroll-margin-top: 84px; }
+  aside ol li { padding-block: 8px; border-top: 1px solid var(--line); font-size: 0.9375rem; }
+  @media (max-width: 900px) {
+    .with-cover { grid-template-columns: minmax(0, 1fr); }
+    .columns { grid-template-columns: minmax(0, 1fr); }
+    aside { border-top: 1px solid var(--line); padding-top: 28px; max-width: 560px; }
+  }
+</style>

@@ -1,0 +1,47 @@
+---
+import { careerMap } from '../lib/map';
+import { getProfile } from '../lib/content';
+interface Props { caption?: boolean }
+const { caption = true } = Astro.props;
+const { data: me } = await getProfile();
+const entries = [...me.work, ...me.education];
+const sizes = [
+  { name: 'wide', width: 760, height: 600, hex: 8, font: 16, pad: [110, 110, 90, 110] as [number, number, number, number] },
+  { name: 'small', width: 400, height: 300, hex: 5, font: 14, pad: [64, 50, 40, 48] as [number, number, number, number] },
+];
+const maps = sizes.map((s) => ({ ...s, ...careerMap(entries, me.places, s) }));
+const label = `Map of places worked and studied, in order: ${maps[0].route.join(', ')}.`;
+---
+<figure>
+  {maps.map((m) => (
+    <svg class={m.name} viewBox={`0 0 ${m.width} ${m.height}`} role="img" aria-label={label}>
+      {m.classes.map((d, i) => d && <path d={d} class={`h${i}`} />)}
+      {m.legs.map((d) => <path d={d} class="leg" />)}
+      {m.labels.filter((l) => l.leader).map((l) => <path class="leader" d={`M${l.x} ${l.y}L${l.tx} ${l.ty}`} />)}
+      {m.stops.map((s) => <circle cx={s.x} cy={s.y} r={m.name === 'wide' ? 4.5 : 3} />)}
+      {m.labels.map((l) => <text x={l.tx} y={l.ty} text-anchor={l.anchor} font-size={m.font} dy="0.35em">{l.name}</text>)}
+    </svg>
+  ))}
+  {caption && <figcaption>Where I have worked and studied. Brighter cells mean more years nearby.</figcaption>}
+</figure>
+
+<style>
+  figure { margin: 0; }
+  svg { display: block; width: 100%; height: auto; mask: linear-gradient(to right, transparent, #000 14%), linear-gradient(to top, transparent, #000 10%); mask-composite: intersect; }
+  .small { display: none; }
+  .h0 { fill: var(--land); }
+  .h1 { fill: color-mix(in oklab, var(--heat-1) 45%, var(--land)); }
+  .h2 { fill: var(--heat-2); }
+  .h3 { fill: var(--heat-3); }
+  .h4 { fill: var(--heat-4); }
+  .leg { fill: none; stroke: var(--on-field); stroke-width: 1.6; stroke-dasharray: 5 4; opacity: 0.85; }
+  .leader { stroke: var(--on-field); stroke-width: 1; }
+  circle { fill: var(--on-field); stroke: var(--field); stroke-width: 1.5; }
+  text { font-family: var(--body); font-weight: 650; fill: var(--on-field); stroke: var(--field); stroke-width: 4px; stroke-linejoin: round; paint-order: stroke; }
+  figcaption { font-size: 0.875rem; padding: 0 var(--gutter) 0 0; }
+  @media (max-width: 860px) {
+    .wide { display: none; }
+    .small { display: block; }
+    figcaption { padding: 0 var(--gutter); }
+  }
+</style>

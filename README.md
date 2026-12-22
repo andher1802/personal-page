@@ -24,7 +24,7 @@ The globe on the home page and the experience page is drawn from the jobs and de
 
 Maps use [MapLibre GL](https://maplibre.org) with the free [OpenFreeMap](https://openfreemap.org) basemap, recoloured to the palette. To use another basemap, set `map.style` in `src/site.config.ts` to any MapLibre style URL. The map colours of each palette are the `--map-*` and `--heat-*` values in `src/styles/palettes.css`.
 
-A project gets a map from a `map:` block in its front matter. It replaces the image on the site; the image is still used for link previews.
+A project gets a map from a `map:` block in its front matter. It replaces the image on the site. The project's `image` is then only the link preview shown when the page is shared; the current ones are screenshots of the maps.
 
 ```yaml
 map:

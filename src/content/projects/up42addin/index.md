@@ -1,8 +1,8 @@
 ---
 title: "Sole Developer Commercial ArcGIS Pro Add-in for UP42"
 date: 2022-11-01
-image: ./featured.jpg
-imageAlt: "The UP42 catalog panel open beside satellite imagery in ArcGIS Pro"
+image: ./card.jpg # link preview: a screenshot of the map below
+imageAlt: "Map of Berlin with an area of interest and satellite scene footprints"
 link: https://docs.up42.com/help/arcgis-addin
 tags:
   - "Product Design"

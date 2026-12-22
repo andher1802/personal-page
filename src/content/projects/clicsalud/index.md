@@ -1,8 +1,8 @@
 ---
 title: "Program Director & Product Owner 'ClicSalud' National Health-Tech App"
 date: 2016-07-01
-image: ./featured.png
-imageAlt: "Andres Hernandez speaking at a health access event in Colombia"
+image: ./card.jpg # link preview: a screenshot of the map below
+imageAlt: "Map of Colombia with Bogotá marked: 20,352 users in 3 months"
 link: https://www.minsalud.gov.co/Paginas/20.000-colombianos-ya-tienen-ClicSalud.aspx
 tags:
   - "Product Strategy"

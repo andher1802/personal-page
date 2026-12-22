@@ -1,8 +1,8 @@
 ---
 title: "Lead Analyst Mapping India's National Diabetes Epidemic (800k+ People)"
 date: 2020-06-01
-image: ./featured.png
-imageAlt: "Map of India showing diabetes prevalence with tuberculosis clusters"
+image: ./card.jpg # link preview: a screenshot of the map below
+imageAlt: "Map of India with the four diabetes hotspots drawn as columns"
 link: https://jamanetwork.com/journals/jamanetworkopen/fullarticle/2765281
 tags:
   - "Spatial Statistics"

@@ -1,8 +1,8 @@
 ---
 title: "Building a Geospatial Epidemic Model to Inform the Opioid Crisis Response"
 date: 2020-03-09
-image: ./featured.png
-imageAlt: "A hotspot map of Ohio, U.S. opioid overdose mortality rates."
+image: ./card.jpg # link preview: a screenshot of the map below
+imageAlt: "Map of Ohio with opioid overdose hotspots at Dayton and Toledo drawn as columns"
 link: https://www.nature.com/articles/s41598-020-61281-y
 tags:
   - "Spatiotemporal Statistics"

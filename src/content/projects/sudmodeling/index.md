@@ -1,8 +1,8 @@
 ---
 title: "Spatiotemporal modeling of Substance Abuse Disorders"
 date: 2021-06-01
-image: ./featured.png
-imageAlt: "A hotspot map of U.S. substance use disorder mortality rates."
+image: ./card.jpg # link preview: a screenshot of the map below
+imageAlt: "Map of the United States with hotspot states raised by relative risk"
 link: https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0251502
 tags:
   - "Spatiotemporal Statistics"

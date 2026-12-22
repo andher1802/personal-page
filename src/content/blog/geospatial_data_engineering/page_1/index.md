@@ -7,6 +7,7 @@ takeaways:
   - "Keep routes clean with a service layer and set up GDAL in a Dockerfile"
   - "Test the API with Pytest by overriding the database session with a mock"
 date: 2025-11-28
+updated: 2026-12-22
 listed: false
 series: cloud-native-geospatial
 part: 1
@@ -67,6 +68,8 @@ class ApplicationConfig(BaseSettings):
     def db_url(self):
         return f"postgresql+psycopg2://{self.db_user}:{self.db_password}@localhost/{self.db_name}"
 ```
+
+The host is `localhost` for now because the database runs on the same machine as the app. In Part 2 the whole connection comes from environment variables, so the app can reach a database inside a cluster.
 
 ### 2. Defining Spatial Models
 Now for the fun part: defining the data structure. Standard ORMs (object-relational mappers) handle integers and strings easily, but geospatial data requires special handling. We are using GeoAlchemy2 to integrate PostGIS geometry types into our SQLAlchemy models.
@@ -140,7 +143,7 @@ We have successfully set up the skeleton of geoproject. We have a modern configu
 
 But we didn't stop at just the code—we also added a robust CI/CD (continuous integration and continuous delivery) pipeline using GitHub Actions and an initial [CircleCI configuration](https://github.com/geotechblogs/geospatial_project/blob/7b845c492727239cc77a798dc31450a8e7280101/.circleci/config.yml) along with `pre-commit` hooks to ensure our code is tested and linted automatically. Check out the GitHub Actions workflow to enable Gemini GitHub reviews, which are very useful and practical. By combining pre-commit hooks and Gemini GitHub Actions, we have very robust automatic checks for code styling, naming conventions, and other important details in your daily software practice.
 
-- [pre-commit.yaml](https://github.com/geotechblogs/geospatial_project/blob/7b845c492727239cc77a798dc31450a8e7280101/.pre-commit-config.yaml)
+- [.pre-commit-config.yaml](https://github.com/geotechblogs/geospatial_project/blob/7b845c492727239cc77a798dc31450a8e7280101/.pre-commit-config.yaml)
 - [GitHub Actions Workflow](https://github.com/geotechblogs/geospatial_project/tree/7b845c492727239cc77a798dc31450a8e7280101/.github/workflows)
 
 by running:
@@ -150,7 +153,7 @@ pre-commit run --all-files
 pre-commit run --files /<path-to-file-or-folder>
 ```
 
-You can edit or find the errors that the linter and mypy find. Mypy helps in keeping typing consistent, and allows you to keep your code in a production-ready state. The configuration options in the `pre-commit-config.yaml` will allow you to personalize and add the specific linters of your preference. GitHub Actions are enabled when you create the pull request (PR) to be merged; it will trigger the actions to get very insightful code reviews that you can tune with the elements of your choice (see this [code review example](https://github.com/geotechblogs/geospatial_project/pull/3#discussion_r2543855375)).
+You can edit or find the errors that the linter and mypy find. Mypy helps in keeping typing consistent, and allows you to keep your code in a production-ready state. The configuration options in the `.pre-commit-config.yaml` will allow you to personalize and add the specific linters of your preference. GitHub Actions are enabled when you create the pull request (PR) to be merged; it will trigger the actions to get very insightful code reviews that you can tune with the elements of your choice (see this [code review example](https://github.com/geotechblogs/geospatial_project/pull/3#discussion_r2543855375)).
 
 Now that the template foundation is laid, the next logical step is to build a FastAPI endpoint to accept GeoJSON payloads and save them into our new SpatialData table.
 
@@ -167,7 +170,7 @@ We are moving beyond simple scripts to a robust structure that separates concern
 ### Logic Analysis: The Service Pattern and Containerization
 Before diving into the code, let's look at the architectural shift. We have introduced a Service Layer pattern. Instead of writing database queries directly inside our API routes, we delegate that logic to dedicated service functions. This keeps our routers clean and allows us to reuse logic easily.
 
-Additionally, geospatial applications often face "dependency hell" due to binary libraries like GDAL. We solved this by hardening our Dockerfile to compile these libraries from source, ensuring our container runs anywhere without missing shared object errors.
+Additionally, geospatial applications often face "dependency hell" due to binary libraries like GDAL. We solved this by hardening our Dockerfile: it installs GDAL, its development headers and the build tools from system packages, so Python packages can compile against them and our container runs anywhere without missing shared object errors.
 
 #### Step 1: Taming the Geospatial Environment
 The most significant infrastructure change is in our Dockerfile. Python packages like fiona and shapely rely on C++ libraries (GDAL and GEOS, the Geometry Engine – Open Source). If you have ever struggled with pip install failing on geospatial packages, this configuration is the fix.
@@ -257,7 +260,7 @@ Finally, we wired this router into the main application in [geoproject/main.py](
 We have successfully transformed a basic script into a structured, containerized application. By isolating our business logic in services and creating a robust Docker environment for GDAL, geoproject is now ready for serious development.
 
 ## Testing Your Geospatial API with Pytest and Mocking
-In our previous section, we built a robust geospatial API using FastAPI, PostGIS, and Docker. We have a solid foundation, but in the software world, code that isn't tested is code that is broken. Today, we are adding the final layer of production readiness: a comprehensive test suite using pytest. While this is not by any means an effort to make robust testing, it lays the foundations to allow you to create the testing suite by configuring the minimum elements for testing the geospatial app and all its components.
+In our previous section, we built a robust geospatial API using FastAPI, PostGIS, and Docker. We have a solid foundation, but in the software world, code that isn't tested is code that is broken. Today, we are adding the final layer of production readiness: a test suite using pytest. While this is not by any means an effort to make robust testing, it lays the foundations to allow you to create the testing suite by configuring the minimum elements for testing the geospatial app and all its components.
 
 ### 1. Smarter Models and Graceful Updates
 Before we write tests, let's make our API a bit more user-friendly. We modified the LocationCreateUpdate model to make the geometry field optional. If a user provides a description but forgets the coordinates, we default to a standard point using default_factory.
@@ -345,7 +348,7 @@ def test_create_location_should_return_default_geometry(client: TestClient):
     assert response.json()["geometry"] == {"type": "Point", "coordinates": [0.0, 0.0]}
 ```
 
-We have now successfully mocked our database layer and written comprehensive unit tests for our geospatial API. This setup allows us to refactor with confidence, knowing that any regressions in our API contract or logic will be caught immediately.
+We have now successfully mocked our database layer and written unit tests for the main paths of our geospatial API. This setup allows us to refactor with more confidence, knowing that regressions in the behavior we test will be caught immediately.
 
 ### 4. Testing our app locally
 After adding the geospatial CRUD and the testing, we can also test our app locally by using our tool of preference, e.g. Postman, after running the app. For debugging purposes, I included the launch.json file to run the app in VS Code or forked IDEs (integrated development environments), e.g. Antigravity or Cursor:
@@ -380,7 +383,7 @@ With Postman, the payload
     }
 }
 ```
-to the endpoint [http://127.0.0.1:8000/api/v1/locations]()
+to the endpoint `http://127.0.0.1:8000/api/v1/locations`
 
 will produce the same response, after saving the data to the database:
 
@@ -408,7 +411,7 @@ You now have a solid, testable codebase, but code living on a laptop is not a pr
 
 ## References
 - Blog series: [Building a Cloud-Native Geospatial Platform: From Localhost to Kubernetes](/blog/geospatial_data_engineering/main_page/)
-- Continue with [Part 2: The Infrastructure – Dockerizing GDAL and Deploying with Helm](/blog/geospatial_data_engineering/page_2/)
+- Continue with [Part 2: The Infrastructure – CI/CD and Deploying with Helm](/blog/geospatial_data_engineering/page_2/)
 
 All code and documented commits for the application:
 - [Geotechblogs geoproject official repository](https://github.com/geotechblogs/geospatial_project)

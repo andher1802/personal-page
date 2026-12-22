@@ -1,6 +1,7 @@
 ---
 title: "📈 Building a Self-Served Geospatial App, Part 2: FastAPI, Pytest & CI/CD"
 date: 2025-11-08
+updated: 2026-12-22
 series: self-served-geospatial-app
 part: 2
 cover: graph
@@ -88,7 +89,7 @@ This diagram illustrates the complete architecture we're building.
 This setup ensures a clean separation of concerns, from data ingestion to final delivery, all wrapped in a robust, automated environment.
 
 
-When we're done, we will have a complete, production-ready, and fully automated system. Let's get started.
+When we're done, we will have a complete and fully automated system. Let's get started.
 
 ## The FastAPI REST API
 Building a robust API server with FastAPI could be its own series. However, our goal here is broader: we want to explore testing, CI practices, and multi-container deployment. Therefore, we'll focus on the most relevant components for this application, leaving a deep dive into FastAPI for another time.
@@ -125,9 +126,9 @@ uvicorn main:app --reload
 
 With the main app running, let's define the routes for our endpoints. We'll create a new routes folder and a file to manage our spatial endpoints.
 ```bash
-mkdir routes
-cd routes
-touch spatial_endpoints.py
+mkdir routes # From the server_app folder
+touch routes/__init__.py
+touch routes/spatial_endpoints.py
 ```
 
 Inside `spatial_endpoints.py`, we'll define our two endpoints. For now, they will return a hard-coded dummy response.
@@ -205,8 +206,8 @@ Our app is running, but the routes are just returning static data. Let's create 
 We'll create a new `services` module to separate our business logic from the routing.
 ```bash
 mkdir services # From the server_app folder
-touch __init__.py
-touch spatial_locations.py
+touch services/__init__.py
+touch services/spatial_locations.py
 ```
 
 The new `services/spatial_locations.py` file will initially just move the DUMMY_RESPONSE logic from the routes file.
@@ -259,7 +260,7 @@ def get_locations() -> dict:
 def get_locations_by_orgid(
     orgid: int = Query(ge=1, description="orgid for locations to search.")
 ) -> dict:
-    response = read_locations_by_orgid(orgid=1) # Replace the response with the one read from the services.spatial_locations
+    response = read_locations_by_orgid(orgid=orgid) # Replace the response with the one read from the services.spatial_locations
     return JSONResponse(
         content=response["content"], status_code=response["status_code"]
     )
@@ -273,8 +274,8 @@ It's time to connect our services to the database. We'll create a config module 
 
 ```bash
 mkdir config # From the server_app folder
-touch __init__.py
-touch database.py
+touch config/__init__.py
+touch config/database.py
 ```
 
 The `database.py` file will use SQLAlchemy to create a database engine and session.
@@ -295,8 +296,8 @@ To read from our database with SQLAlchemy, we need to define a model that maps t
 
 ```bash
 mkdir models # From the server_app folder
-touch __init__.py
-touch spatial_locations.py
+touch models/__init__.py
+touch models/spatial_locations.py
 ```
 
 The `models/spatial_locations.py` file will define the table structure.
@@ -304,6 +305,9 @@ The `models/spatial_locations.py` file will define the table structure.
 ```python
 import sqlalchemy as sa
 from config.database import Base
+from geoalchemy2 import Geometry
+from sqlalchemy.sql import func
+
 
 class SpatialLocationsModel(Base):
     __tablename__ = "spatial_data"
@@ -403,12 +407,12 @@ Let's create a tests folder in our `server_app` directory.
 
 ```bash
 mkdir tests # From the server_app folder
-touch __init__.py
-touch test_services.py
+touch tests/__init__.py
+touch tests/test_services.py
 ```
 
 Inside `test_services.py`, we'll add a few tests for our service layer.
-```bash
+```python
 import pytest
 from config.database import DATABASE_URL
 from fastapi import status

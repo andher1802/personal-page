@@ -1,6 +1,7 @@
 ---
 title: "📈 Building a Self-Served Geospatial ETL Pipeline, Part 1: PostGIS, Docker & Alembic"
 date: 2025-11-07
+updated: 2026-12-22
 series: self-served-geospatial-app
 part: 1
 cover: pipeline
@@ -48,7 +49,6 @@ git add README.md
 git commit -m "first commit"
 git branch -M main
 git remote add origin git@github.com:geotechblogs/spatial_etl_app.git
-git remote set-url origin git@github.com:geotechblogs/spatial_etl_app.git
 git push -u origin main
 ```
 
@@ -62,7 +62,7 @@ Let's dive into the build, starting with the core: the PostGIS database containe
 
 We'll use docker-compose.yml to define our services. The first service is the database itself, using the official postgis/postgis image. This image gives us a Postgres database fully optimized for GIS (geographic information system) operations.
 
-```bash
+```yaml
 version: '3'
 services:
   database:
@@ -193,7 +193,7 @@ With a version-controlled database, we can now write the ETL script. This script
 
 - Extract: Read data from our fakedata.csv file.
 
-```bash
+```csv
 org_id;timestamp;latitude;longitude
 1;2023-02-05 19:40:51;-56.572095;-172.067458
 2;2023-08-13 18:04:18;-76.839549;-155.767195
@@ -342,7 +342,7 @@ networks:
 A new alembic service: This service is built from a Dockerfile that includes Python and all our dependencies (like GeoPandas and Alembic).
 
 ```dockerfile
-FROM python:3.10-slim
+FROM python:3.10
 
 RUN apt-get update && apt-get install -y libpq-dev && \
     apt-get install -y --no-install-recommends gcc python3-dev
@@ -357,13 +357,31 @@ RUN apt-get update && apt-get install -y \
 ENV CPLUS_INCLUDE_PATH=/usr/include/gdal
 ENV C_INCLUDE_PATH=/usr/include/gdal
 
+RUN pip install fiona
+
 COPY poetry.lock ./
 COPY pyproject.toml ./
+
+RUN pip install poetry && \
+    poetry config virtualenvs.create false && \
+    poetry install --no-ansi
+
+COPY ./etl_app/. .
 ```
 
 A shared network: We create a mynetwork so the alembic container can find the database container by its service name.
 
-Service Orchestration: We use depends_on and healthcheck to ensure the alembic service only runs after the database is fully healthy and ready for connections.
+Service Orchestration: We use depends_on with a healthcheck so the alembic service only starts after the database container reports healthy.
+
+Note that `exit 0` always succeeds, so this healthcheck only confirms that the container has started. That was enough for this small example, but to wait until PostgreSQL really accepts connections, use `pg_isready` instead:
+
+```yaml
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U username -d spatial_data_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+```
 
 The "One-Two Punch": The command for our alembic service is a simple shell command: first, it runs alembic upgrade head to ensure the database schema is at the latest version, and then it runs python app.py to load the data.
 

@@ -10,6 +10,17 @@ tags:
   - "Geoinformatics"
   - "R"
   - "Python"
+# State groups and their relative risk: Results section of the paper (PLoS ONE 16(5): e0251502).
+map:
+  caption: "The states the paper names for its two main hotspot areas and for its lowest-risk region, with the relative risk (RR) it reports for each group. The 25 hotspots cover parts of these states, not whole states."
+  unit: Relative risk of SUD-related death
+  pitch: 50
+  bearing: 0
+  relief: 0.035
+  layers:
+    - { name: "Eastern hotspot states", states: [Ohio, Pennsylvania, Kentucky, West Virginia, Indiana, Tennessee], value: 1.44, label: RR 1.44, at: [-83.2, 38.6] }
+    - { name: "Pacific and Southwest hotspot states", states: [California, Utah, Colorado, Arizona, Nevada, New Mexico], value: 1.49, label: RR 1.49, at: [-113.5, 37.0] }
+    - { name: "West North Central states, lowest risk", states: [North Dakota, South Dakota, Nebraska, Iowa, Kansas, Missouri, Minnesota], value: 0.50, label: RR 0.50, at: [-98.5, 43.5] }
 ---
 
 As a core part of my PhD research, I led this national-level epidemiological assessment of the U.S. substance use disorder (SUD) crisis. I analyzed over a decade of CDC mortality data  to characterize the ["micro-epidemics"](https://www.uc.edu/news/articles/2021/05/uc-opioid-study-identifies-at-risk-populations-in-america.html) driving the national trend. My work involved developing novel spatiotemporal statistical models to identify not just where the epidemic was clustered (in the West and Mid-west), but who was most vulnerable. 

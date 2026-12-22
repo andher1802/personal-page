@@ -1,7 +1,7 @@
 ---
 // Only shown by `pnpm dev`: try palettes, fonts and corners, then copy the choice into src/site.config.ts.
 const options = {
-  palette: ['ocean', 'dusk', 'forest', 'paper'],
+  palette: ['basemap', 'ocean', 'dusk', 'forest', 'paper'],
   fonts: ['grotesk', 'editorial'],
   corners: ['0px', '6px', '16px'],
 };
@@ -21,7 +21,7 @@ const options = {
     const saved = sessionStorage.getItem(key);
     if (saved) apply(saved);
     select.value = saved ?? (key === 'corners' ? root.style.getPropertyValue('--corners') : root.dataset[key]!);
-    select.addEventListener('change', () => { apply(select.value); sessionStorage.setItem(key, select.value); });
+    select.addEventListener('change', () => { apply(select.value); sessionStorage.setItem(key, select.value); document.dispatchEvent(new Event('lookchange')); });
   }
 </script>
 <style>

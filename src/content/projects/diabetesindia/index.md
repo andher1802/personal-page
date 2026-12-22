@@ -11,6 +11,19 @@ tags:
   - "Geoinformatics"
   - "Data Visualization (MapboxGL)"
   - "R"
+# Radius and prevalence: Table 2 of the paper (JAMA Netw Open 2020;3(5):e203865).
+# The table gives no cluster centres, so the `at` values are approximate. Replace them with the real ones.
+map:
+  caption: "The four diabetes hotspots, with the radius and prevalence from Table 2 of the paper. Circle centres are approximate, placed on the states the paper names."
+  unit: Diabetes prevalence, %
+  pitch: 48
+  bearing: 12
+  relief: 0.12
+  layers:
+    - { name: "Andhra Pradesh and Telangana", at: [80.0, 17.0], radiusKm: 373.55, value: 3.01, label: "3.01%" }
+    - { name: "Tamil Nadu and Kerala", at: [77.0, 10.5], radiusKm: 356.16, value: 4.32, label: "4.32%" }
+    - { name: "East Odisha", at: [85.6, 20.4], radiusKm: 147.96, value: 2.81, label: "2.81%" }
+    - { name: Goa, at: [74.0, 15.35], radiusKm: 58.09, value: 4.43, label: "4.43%", side: left }
 ---
 
 As a lead author on this study, I designed a novel analytical framework to map a national-scale epidemic. My innovation was to use advanced spatial statistical techniques not just on environmental data, but to analyze the complex interplay between diabetes and a full range of sociodemographic, behavioral, and epidemiological triggers .

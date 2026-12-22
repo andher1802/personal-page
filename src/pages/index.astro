@@ -2,6 +2,7 @@
 import { Image } from 'astro:assets';
 import { render } from 'astro:content';
 import Base from '../layouts/Base.astro';
+import CareerGlobe from '../components/CareerGlobe.astro';
 import CareerMap from '../components/CareerMap.astro';
 import PostList from '../components/PostList.astro';
 import ProjectGrid from '../components/ProjectGrid.astro';
@@ -17,7 +18,7 @@ const posts = (await listedPosts()).slice(0, site.home.posts);
 const band = (i: number) => ['band', i % 2 === 1 && 'tinted'];
 ---
 <Base>
-  <section class:list={['hero', !site.home.map && 'solo']}>
+  <section class:list={['hero', site.home.map ? `with-${site.home.map}` : 'solo']}>
     <div class="intro">
       <h1>{me.name}</h1>
       <p class="role">{me.role}</p>
@@ -27,7 +28,8 @@ const band = (i: number) => ['band', i % 2 === 1 && 'tinted'];
         <a class="button" href={`mailto:${me.email}`}>E-mail me</a>
       </p>
     </div>
-    {site.home.map && <CareerMap />}
+    {site.home.map === 'globe' && <CareerGlobe tour />}
+    {site.home.map === 'hex' && <CareerMap />}
   </section>
 
   {site.home.sections.map((section, i) => (
@@ -61,7 +63,7 @@ const band = (i: number) => ['band', i % 2 === 1 && 'tinted'];
       {section === 'education' && (
         <div>
           <div class="section-head"><h2>Education</h2><a href="/experience/">Work experience</a></div>
-          <Timeline entries={me.education} />
+          <Timeline entries={me.education} kind="education" places={me.places} />
         </div>
       )}
     </section>
@@ -70,6 +72,12 @@ const band = (i: number) => ['band', i % 2 === 1 && 'tinted'];
 
 <style>
   .hero { background: var(--field); color: var(--on-field); display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: center; padding-left: max(var(--gutter), calc((100vw - 1180px) / 2)); padding-bottom: 28px; overflow: hidden; }
+  /* Globe: fills the header; the introduction sits over its faded left edge. */
+  .hero.with-globe { position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0, 1fr); min-height: clamp(580px, 86vh, 820px); padding-bottom: 0; }
+  .hero.with-globe .intro { width: min(46%, 520px); pointer-events: none; }
+  .hero.with-globe .intro :is(a, h1, p) { pointer-events: auto; }
+  .hero.with-globe :global(.globe) { position: absolute; inset: 0 0 0 30%; z-index: -1; mask: linear-gradient(to right, transparent, #000 16%); }
+  .hero.with-globe :global(.hud) { left: auto; right: max(var(--gutter), calc((100vw - 1180px) / 2)); bottom: 32px; }
   .hero.solo { grid-template-columns: minmax(0, 1fr); padding-block: clamp(64px, 10vw, 140px); }
   .hero h1 { font-size: clamp(2.6rem, 1.6rem + 3.6vw, 4.4rem); line-height: 0.98; }
   .role { font-family: var(--display); font-size: clamp(1.2rem, 1rem + 0.8vw, 1.6rem); margin: 16px 0 0; }
@@ -83,6 +91,13 @@ const band = (i: number) => ['band', i % 2 === 1 && 'tinted'];
   dd { margin: 0; padding-block: 2px; }
   @media (max-width: 860px) {
     .hero { grid-template-columns: minmax(0, 1fr); padding: 40px 0 24px; }
+    .hero.with-globe { display: block; min-height: 0; padding-bottom: 0; }
+    .hero.with-globe .intro { width: auto; }
+    /* On a phone the panel sits under the globe, so it never covers the current place. */
+    .hero.with-globe :global(.globe) { position: relative; inset: auto; margin-top: 24px; mask: none; }
+    .hero.with-globe :global(.globe .gl) { position: relative; height: 360px; }
+    .hero.with-globe :global(.globe .poster) { bottom: auto; height: 360px; }
+    .hero.with-globe :global(.hud) { position: static; width: auto; border-width: 1px 0 0; border-radius: 0; padding: 16px var(--gutter) 20px; }
     .intro { padding-inline: var(--gutter); }
     .about { grid-template-columns: minmax(0, 1fr); }
     .about img { max-width: 340px; }

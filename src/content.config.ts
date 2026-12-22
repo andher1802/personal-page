@@ -38,8 +38,34 @@ const projects = defineCollection({
       image: image().optional(),
       imageAlt: z.string().default(''),
       link: z.url().optional(),
+      map: projectMap.optional(), // replaces the image on the site; the image stays as the social card
       draft: z.boolean().default(false),
     }),
+});
+
+const lonLat = z.tuple([z.number(), z.number()]); // [longitude, latitude]
+
+/** One thing drawn on a project map. Say where it is with `at`, `states`, `countries` or `polygon`. */
+const mapLayer = z.object({
+  name: z.string(),
+  at: lonLat.optional(), // a point; with radiusKm, a circle
+  radiusKm: z.number().positive().optional(),
+  states: z.array(z.string()).optional(), // US state names
+  countries: z.array(z.string()).optional(), // country names as in Natural Earth
+  polygon: z.array(lonLat).min(3).optional(),
+  value: z.number().optional(), // sets colour and height
+  label: z.string().optional(), // shown on the map and in the list beside it
+  marker: z.boolean().default(true),
+  side: z.enum(['left', 'right']).default('right'), // which side of the point the label sits on
+});
+
+const projectMap = z.object({
+  caption: z.string(), // say where the numbers come from
+  unit: z.string().optional(), // what `value` measures
+  pitch: z.number().min(0).max(70).default(50),
+  bearing: z.number().default(-12),
+  relief: z.number().default(0.15), // height of the tallest shape, as a share of the map's width
+  layers: z.array(mapLayer).min(1),
 });
 
 const link = z.object({ label: z.string(), url: z.string() });

@@ -10,7 +10,7 @@ const land = feature(land110 as never, (land110 as any).objects.land) as any;
 const YEAR = 365.25 * 864e5;
 
 /** Years at each place; a job and a degree held at the same time count once. */
-function yearsByPlace(entries: Entry[]) {
+export function yearsByPlace(entries: Entry[]) {
   const spans = new Map<string, [number, number][]>();
   for (const e of entries) {
     if (!e.place) continue;

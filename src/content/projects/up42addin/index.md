@@ -10,6 +10,16 @@ tags:
   - ".NET (C#)"
   - "MVVM"
   - "WPF"
+# An illustration, not order data: change the shapes freely.
+map:
+  caption: "Illustration of a catalog search in the add-in: an area of interest over Berlin and the footprints of scenes that cover it. Not real order data."
+  pitch: 52
+  bearing: -20
+  layers:
+    - { name: Area of interest, label: AOI, polygon: [[13.33, 52.48], [13.47, 52.48], [13.47, 52.55], [13.33, 52.55]] }
+    - { name: Scene footprint 1, marker: false, polygon: [[13.22, 52.44], [13.43, 52.46], [13.41, 52.60], [13.20, 52.58]] }
+    - { name: Scene footprint 2, marker: false, polygon: [[13.38, 52.45], [13.59, 52.47], [13.57, 52.61], [13.36, 52.59]] }
+    - { name: Scene footprint 3, marker: false, polygon: [[13.27, 52.40], [13.52, 52.42], [13.51, 52.50], [13.26, 52.48]] }
 ---
 
 The satellite data ecosystem is fragmented, forcing users to jump between multiple platforms. My challenge was to bridge this gap by bringing the entire UP42 "single access point" directly into the Esri ecosystem, the world's most-used desktop GIS.

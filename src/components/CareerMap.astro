@@ -1,6 +1,8 @@
 ---
 import { careerMap } from '../lib/map';
 import { getProfile } from '../lib/content';
+interface Props { caption?: boolean }
+const { caption = true } = Astro.props;
 const { data: me } = await getProfile();
 const entries = [...me.work, ...me.education];
 const sizes = [
@@ -20,7 +22,7 @@ const label = `Map of places worked and studied, in order: ${maps[0].route.join(
       {m.labels.map((l) => <text x={l.tx} y={l.ty} text-anchor={l.anchor} font-size={m.font} dy="0.35em">{l.name}</text>)}
     </svg>
   ))}
-  <figcaption>Where I have worked and studied. Warmer cells mean more years nearby.</figcaption>
+  {caption && <figcaption>Where I have worked and studied. Brighter cells mean more years nearby.</figcaption>}
 </figure>
 
 <style>

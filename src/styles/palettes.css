@@ -1,7 +1,35 @@
 /* Each palette sets the header field, the map and the accent.
    To add one: copy a block, rename it, and add the name to Palette in src/site.config.ts.
    light-dark(a, b) means: a in the light theme, b in the dark theme. */
+/* Maps are always dark. These defaults suit every palette; a palette may override them. */
+:root {
+  --map-land: #131c26;
+  --map-water: #04070a;
+  --map-road: #1f2c3a;
+  --map-line: #35495c;
+  --map-label: #8ea3b5;
+  --map-accent: #5fd4e6;
+}
+
+/* Dark basemap with a magma ramp: low values are purple, high values pale yellow. */
+[data-palette='basemap'] {
+  --field: #070b10;
+  --on-field: #e8eef4;
+  --land: #17222d;
+  --heat-1: #5a2a8a;
+  --heat-2: #c2407a;
+  --heat-3: #f97b5d;
+  --heat-4: #fde0a0;
+  --accent: light-dark(#0a6577, #5fd4e6);
+  --tint: light-dark(#e8ece9, #0f151c);
+  --bg: light-dark(#f5f6f3, #0a0e13);
+}
 [data-palette='ocean'] {
+  --map-land: #0b222b;
+  --map-water: #06151b;
+  --map-road: #133540;
+  --map-line: #2c5564;
+  --map-accent: #7fd0e6;
   --field: light-dark(#0b4c61, #08303e);
   --on-field: #f4fbfc;
   --land: light-dark(#1c6c83, #14495a);
@@ -14,6 +42,11 @@
   --bg: light-dark(#ffffff, #0b1a20);
 }
 [data-palette='dusk'] {
+  --map-land: #1a1433;
+  --map-water: #0f0b21;
+  --map-road: #2a2150;
+  --map-line: #4a3d80;
+  --map-accent: #bda8ff;
   --field: light-dark(#3b2a6e, #241a45);
   --on-field: #faf7ff;
   --land: light-dark(#59469a, #3c2f6b);
@@ -26,6 +59,11 @@
   --bg: light-dark(#ffffff, #15111f);
 }
 [data-palette='forest'] {
+  --map-land: #10231a;
+  --map-water: #09160f;
+  --map-road: #1b3828;
+  --map-line: #36604a;
+  --map-accent: #8fd6ac;
   --field: light-dark(#1d4a35, #133023);
   --on-field: #f6fbf4;
   --land: light-dark(#34694f, #234a37);

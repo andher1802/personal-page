@@ -52,6 +52,14 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .band > *, .wrap { max-width: 1180px; margin-inline: auto; }
 .tinted { background: var(--tint); }
 .section-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px 24px; margin-bottom: clamp(24px, 3vw, 40px); }
+.coords { font-family: var(--mono); font-size: 0.8125rem; color: var(--muted); white-space: nowrap; }
+/* Page headers sit on a faint graticule, like an empty map sheet. */
+.page-head { position: relative; isolation: isolate; }
+.page-head::before {
+  content: ''; position: absolute; inset: 0; z-index: -1;
+  background: linear-gradient(var(--map-road) 1px, transparent 1px) 0 0 / 100% 56px, linear-gradient(90deg, var(--map-road) 1px, transparent 1px) 0 0 / 56px 100%;
+  mask: linear-gradient(to right, transparent 20%, #000);
+}
 .page-head { padding-block: clamp(36px, 4.5vw, 64px); background: var(--field); color: var(--on-field); }
 .page-head p { max-width: 60ch; margin: 14px 0 0; font-size: 1.125rem; }
 .page-head a { color: inherit; }

@@ -11,6 +11,13 @@ tags:
   - "Data Strategy"
   - "Public Policy"
   - "NLP (Concept)"
+map:
+  caption: "ClicSalud was a national app, led from the Ministry of ICT in Bogotá."
+  pitch: 40
+  bearing: 8
+  layers:
+    - { name: Colombia, countries: [Colombia] }
+    - { name: Bogotá, at: [-74.08, 4.61], label: "20,352 users in 3 months" }
 ---
 
 As the Program Director for "ICT and Health" at the Colombian Ministry of ICT, I identified a critical problem of "information asymmetry" and "barriers to access" in the national healthcare system. My solution was to conceive, lead, and launch 'ClicSalud', a technological innovation project built in partnership with the Ministry of Health and the Superintendency of Health.

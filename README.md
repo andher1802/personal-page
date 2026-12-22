@@ -13,12 +13,34 @@ pnpm preview   # serves the built site, search included
 
 | To change | Edit |
 | --- | --- |
-| Colours, fonts, corners, menu, home page sections, analytics | `src/site.config.ts` |
+| Colours, fonts, corners, menu, home page sections, basemap, analytics | `src/site.config.ts` |
 | Bio, photo, jobs, degrees, skills, links | `src/content/profile/index.md` |
 | CV | `public/uploads/andreshernandez_cv.pdf` |
 | A palette's exact colours, or a new palette | `src/styles/palettes.css` |
 
-The home page map is drawn from the jobs and degrees in the profile. For a job in a new city, add the city under `places` and name it in the job's `place`.
+The globe on the home page and the experience page is drawn from the jobs and degrees in the profile. For a job in a new city, add the city under `places` and name it in the job's `place`.
+
+## Maps
+
+Maps use [MapLibre GL](https://maplibre.org) with the free [OpenFreeMap](https://openfreemap.org) basemap, recoloured to the palette. To use another basemap, set `map.style` in `src/site.config.ts` to any MapLibre style URL. The map colours of each palette are the `--map-*` and `--heat-*` values in `src/styles/palettes.css`.
+
+A project gets a map from a `map:` block in its front matter. It replaces the image on the site; the image is still used for link previews.
+
+```yaml
+map:
+  caption: "Where the numbers come from."
+  unit: Relative risk          # what `value` measures
+  pitch: 50                    # tilt, 0 to 70
+  bearing: -12                 # rotation
+  layers:
+    - { name: Ohio, states: [Ohio] }                      # US states, outlined
+    - { name: Colombia, countries: [Colombia] }           # countries
+    - { name: Dayton, at: [-84.19, 39.76], radiusKm: 12.64, value: 3.61, label: RR 3.61 }  # a circle; value sets colour and height
+    - { name: Columbus, at: [-82.99, 39.96] }             # a labelled point
+    - { name: Site, polygon: [[13.3, 52.4], [13.5, 52.4], [13.5, 52.6]] }  # any shape
+```
+
+Coordinates are `[longitude, latitude]`. `side: left` moves a label to the other side of its point, and `marker: false` hides it.
 
 ## Add a post or project
 

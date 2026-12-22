@@ -12,6 +12,22 @@ tags:
   - "Geoinformatics"
   - "R"
   - "Python"
+# Radius and relative risk: Table 2 of the paper (Scientific Reports 10, 4341).
+# To draw the other ten clusters, add each with its centre as `at: [lon, lat]`.
+map:
+  caption: "Hotspots 1 and 10 are drawn with the radius and 2017 relative risk (RR) from Table 2 of the paper. The other ten hotspots lie around the marked cities; the table does not give their centres."
+  unit: Relative risk, 2017
+  pitch: 55
+  bearing: -18
+  layers:
+    - { name: Ohio, states: [Ohio] }
+    - { name: "Hotspot 1, Dayton", at: [-84.19, 39.76], radiusKm: 12.64, value: 3.61, label: RR 3.61, side: left }
+    - { name: "Hotspot 10, Toledo", at: [-83.56, 41.65], radiusKm: 6.44, value: 1.71, label: RR 1.71 }
+    - { name: Cincinnati, at: [-84.51, 39.10], side: left }
+    - { name: Columbus, at: [-82.99, 39.96] }
+    - { name: Cleveland, at: [-81.69, 41.50] }
+    - { name: Akron, at: [-81.52, 41.08], side: left }
+    - { name: Youngstown, at: [-80.65, 41.10] }
 ---
 
 ## The Challenge: Why Opioid Hotspots Matter

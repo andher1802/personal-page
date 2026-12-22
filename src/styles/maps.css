@@ -1,0 +1,38 @@
+/* Shared by the globe and the project maps. Markers and popups are created by
+   src/scripts/maps.ts, so their styles live here and not in a component. */
+[data-map] { position: relative; background: var(--map-land); color: #e8eef4; overflow: hidden; }
+[data-map] .gl { position: absolute; inset: 0; opacity: 0; transition: opacity 0.6s; }
+[data-map][data-state='ready'] .gl { opacity: 1; }
+[data-map] .fallback { display: none; position: absolute; inset: auto 16px 16px; margin: 0; font-size: 0.875rem; color: var(--map-label); }
+[data-map][data-state='failed'] .fallback { display: block; }
+/* A graticule while the map loads, and behind it if it cannot load. */
+[data-map]::before {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(var(--map-road) 1px, transparent 1px) 0 0 / 100% 48px, linear-gradient(90deg, var(--map-road) 1px, transparent 1px) 0 0 / 48px 100%;
+  opacity: 0.6;
+}
+
+.pin { display: flex; align-items: center; gap: 8px; font: 600 0.8125rem/1.2 var(--body); color: #f2f6fa; pointer-events: none; }
+.pin i { flex: none; width: 12px; height: 12px; border-radius: 50%; background: var(--map-accent); border: 2px solid var(--map-water); box-shadow: 0 0 0 0 var(--map-accent); }
+.pin.left { flex-direction: row-reverse; }
+.pin span { padding: 3px 8px; border-radius: 4px; background: rgb(5 8 12 / 0.78); white-space: nowrap; }
+.pin b { display: block; font: 700 0.9375rem/1.2 var(--mono); color: var(--heat-4); }
+/* On the globe only the current place is named. */
+.globe .pin span { display: none; }
+.globe .pin.on span { display: block; }
+.globe .pin.on i { background: var(--heat-4); animation: ping 1.8s ease-out infinite; }
+@keyframes ping { to { box-shadow: 0 0 0 16px transparent; } }
+@media (prefers-reduced-motion: reduce) { .globe .pin.on i { animation: none; } }
+
+.maplibregl-map { font: inherit; }
+.maplibregl-ctrl-attrib, .maplibregl-ctrl-attrib.maplibregl-compact { background: rgb(5 8 12 / 0.6); color: var(--map-label); font-size: 0.75rem; }
+.maplibregl-ctrl-attrib a { color: inherit; }
+.maplibregl-ctrl-attrib-button { filter: invert(1); opacity: 0.7; }
+.maplibregl-ctrl-group { background: rgb(14 21 29 / 0.9); border: 1px solid var(--map-line); box-shadow: none; }
+.maplibregl-ctrl-group button { width: 36px; height: 36px; }
+.maplibregl-ctrl-group button + button { border-top-color: var(--map-line); }
+.maplibregl-ctrl-group .maplibregl-ctrl-icon { filter: invert(1); }
+.maplibregl-popup-content { background: rgb(5 8 12 / 0.92); color: #f2f6fa; border: 1px solid var(--map-line); border-radius: 4px; padding: 8px 12px; font-size: 0.875rem; }
+.maplibregl-popup-content b { display: block; font-family: var(--mono); color: var(--heat-4); }
+.maplibregl-popup-tip { display: none; }
+.maplibregl-cooperative-gesture-screen { font-size: 1rem; }

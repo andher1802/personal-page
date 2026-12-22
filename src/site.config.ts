@@ -48,6 +48,9 @@ export const site = {
     /** Basemap for the globe and project maps: any MapLibre style URL.
      *  OpenFreeMap is free and needs no key. The site recolours it to match the palette. */
     style: 'https://tiles.openfreemap.org/styles/dark',
+    /** How close the career globe flies to each place when the tour plays, and on the experience page:
+     *  15 shows the building and the streets around it, 12 the city. false keeps the whole globe in view. */
+    placeZoom: 15 as number | false,
   },
 
   /** Hide the emoji at the start of post titles. */

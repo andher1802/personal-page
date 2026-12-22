@@ -53,14 +53,16 @@ async function basemap(el: HTMLElement, c: Colours, globe: boolean): Promise<Sty
   } catch {
     style = { version: 8, sources: {}, layers: [{ id: 'background', type: 'background' }] };
   }
-  const drop = globe ? /landcover|landuse|aeroway|building|oneway|highway_name|pier|place_state|water_name/ : /landcover|landuse|aeroway|building|oneway|highway_name|pier/;
-  style.layers = style.layers.filter((l: any) => !drop.test(l.id));
+  // The globe flies in to street level, so it keeps buildings and street names; a project map stays at city scale.
+  const drop = globe ? /landcover|landuse|aeroway|oneway|pier|place_state|water_name/ : /landcover|landuse|aeroway|building|oneway|highway_name|pier/;
+  style.layers = style.layers.filter((l: any) => !drop.test(l.id) && l.type !== 'fill-extrusion');
   for (const layer of style.layers) {
     const paint = (layer.paint ??= {});
     const id: string = layer.id;
     if (layer.type === 'background') paint['background-color'] = c.land;
     else if (id.startsWith('water') && layer.type !== 'symbol') paint[`${layer.type}-color`] = c.water;
     else if (id.startsWith('boundary')) paint['line-color'] = c.line;
+    else if (id.startsWith('building')) layer.paint = { 'fill-color': c.line, 'fill-opacity': 0.22 };
     else if (layer.type === 'line') paint['line-color'] = /casing|dashline/.test(id) ? c.land : c.road;
     else if (layer.type === 'symbol') {
       paint['text-color'] = id.startsWith('water') ? c.line : c.label;
@@ -195,12 +197,15 @@ function career(lib: GL, el: HTMLElement, data: Extract<Data, { kind: 'career' }
   const zoomAt = (lat: number) =>
     Math.log2((Math.min(box.clientWidth, box.clientHeight) * 1.3) / 163) + Math.log2(Math.cos((lat * Math.PI) / 180));
   let at = steps.length - 1;
+  // The tour, and reading on the experience page, fly in to each place; 0 keeps the whole globe in view.
+  const placeZoom = Number(el.dataset.zoom) || 0;
+  let close = false;
   const map = new lib.Map({
     container: box,
     style,
     center: stops[steps[at].stop].at,
     zoom: zoomAt(stops[steps[at].stop].at[1]),
-    maxZoom: 7,
+    maxZoom: Math.max(7, placeZoom + 2),
     cooperativeGestures: true,
     dragRotate: false,
     pitchWithRotate: false,
@@ -214,11 +219,18 @@ function career(lib: GL, el: HTMLElement, data: Extract<Data, { kind: 'career' }
     if (node) node.textContent = text;
   };
 
-  function go(index: number, move = true) {
+  /** Shows a step and turns the globe to its place, from afar or close up. Returns how long the flight takes. */
+  function go(index: number, move = true, near = close) {
     at = (index + steps.length) % steps.length;
+    close = near && placeZoom > 0;
+    el.toggleAttribute('data-close', close);
     const step = steps[at];
     const target = stops[step.stop].at;
-    pins.forEach((p, i) => p.classList.toggle('on', i === step.stop));
+    // From afar a pin names its city; close up, the institution the step happened at.
+    pins.forEach((p, i) => {
+      p.classList.toggle('on', i === step.stop);
+      p.querySelector('em')!.textContent = close && i === step.stop ? step.org : stops[i].name;
+    });
     say('place', step.place);
     say('coords', step.coords);
     say('title', step.title);
@@ -226,9 +238,19 @@ function career(lib: GL, el: HTMLElement, data: Extract<Data, { kind: 'career' }
     say('when', step.when);
     el.querySelectorAll('[data-go]').forEach((b, i) => (i === at ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current')));
     if (map.getLayer('leg-on')) map.setFilter('leg-on', ['==', ['get', 'i'], step.leg]);
-    const view = { center: target, zoom: zoomAt(target[1]) };
-    if (!move || still.matches) map.jumpTo(view);
-    else map.flyTo({ ...view, duration: 2400, curve: 1, essential: true });
+    const view = { center: target, zoom: close ? placeZoom : zoomAt(target[1]) };
+    const here = map.getCenter();
+    const there = Math.abs(here.lng - target[0]) < 1e-4 && Math.abs(here.lat - target[1]) < 1e-4 && Math.abs(map.getZoom() - view.zoom) < 0.05;
+    if (there) return 0;
+    if (!move || still.matches) {
+      map.jumpTo(view);
+      return 0;
+    }
+    // Between two places seen close up the flight rises until both are in view, then comes down on the next one.
+    const changing = close || map.getZoom() > view.zoom + 2;
+    const duration = changing ? 5000 : 2400;
+    map.flyTo(changing ? { ...view, duration, essential: true } : { ...view, duration, curve: 1, essential: true });
+    return duration;
   }
 
   // The tour plays from the first step to today, and stops when the visitor takes over.
@@ -241,16 +263,20 @@ function career(lib: GL, el: HTMLElement, data: Extract<Data, { kind: 'career' }
     timer = 0;
     if (playButton) playButton.textContent = at < steps.length - 1 ? 'Play' : played ? 'Replay' : 'Play the tour';
   }
+  // How long the tour rests on a step once the globe has arrived.
+  const rest = placeZoom ? 2600 : 1200;
   function play() {
     played = true;
-    if (at === steps.length - 1) go(0);
     if (playButton) playButton.textContent = 'Pause';
+    const wait = (ms: number) => (timer = window.setTimeout(next, ms));
     const next = () => {
-      if (!document.hidden) go(at + 1);
+      if (document.hidden) return wait(1000);
+      const flight = go(at + 1, true, true);
       if (at === steps.length - 1) pause();
-      else timer = window.setTimeout(next, 3600);
+      else wait(flight + rest);
     };
-    timer = window.setTimeout(next, 3600);
+    // From the last step the tour starts over; from any other it first comes in close on that one.
+    wait(go(at === steps.length - 1 ? 0 : at, true, true) + rest);
   }
 
   const act = (e: Event) => {
@@ -259,6 +285,7 @@ function career(lib: GL, el: HTMLElement, data: Extract<Data, { kind: 'career' }
     const action = button.dataset.act;
     if (action === 'play') return playing() ? pause() : play();
     pause();
+    if (action === 'out') return void go(at, true, false);
     go(button.dataset.go ? +button.dataset.go : at + (action === 'next' ? 1 : -1));
   };
   el.addEventListener('click', act);
@@ -272,7 +299,7 @@ function career(lib: GL, el: HTMLElement, data: Extract<Data, { kind: 'career' }
       if (!entry) return;
       entries.forEach((e) => e.classList.toggle('here', e === entry));
       const index = steps.findIndex((s) => s.key === entry.dataset.step);
-      if (index >= 0 && index !== at) go(index);
+      if (index >= 0 && (index !== at || (placeZoom > 0 && !close))) go(index, true, true);
     },
     // The entry being read: a band below the globe on a phone, where the globe sticks to the top.
     { rootMargin: matchMedia('(max-width: 900px)').matches ? '-52% 0px -38% 0px' : '-35% 0px -55% 0px' },
@@ -297,7 +324,8 @@ function career(lib: GL, el: HTMLElement, data: Extract<Data, { kind: 'career' }
         'circle-radius': ['interpolate', ['linear'], ['get', 'years'], 0, 10, 12, 34],
         'circle-color': c.heat[2],
         'circle-blur': 1,
-        'circle-opacity': 0.75,
+        // Close up the glow fades, so the streets under the place can be read.
+        'circle-opacity': ['interpolate', ['linear'], ['zoom'], 7, 0.75, 12, 0.3],
         'circle-pitch-alignment': 'map',
       },
     });

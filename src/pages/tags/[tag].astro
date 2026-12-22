@@ -1,0 +1,16 @@
+---
+import Base from '../../layouts/Base.astro';
+import PostList from '../../components/PostList.astro';
+import ProjectGrid from '../../components/ProjectGrid.astro';
+import { allTags } from '../../lib/content';
+export async function getStaticPaths() {
+  return (await allTags()).map((tag) => ({ params: { tag: tag.slug }, props: { tag } }));
+}
+const { tag } = Astro.props;
+---
+<Base title={tag.name} description={`Posts and projects about ${tag.name}.`}>
+  <header class="band page-head"><div><h1>{tag.name}</h1><p><a href="/tags/">All topics</a></p></div></header>
+  {tag.projects.length > 0 && <section class="band"><h2>Projects</h2><ProjectGrid projects={tag.projects} level="h3" /></section>}
+  {tag.posts.length > 0 && <section class="band"><h2>Posts</h2><PostList posts={tag.posts} level="h3" /></section>}
+</Base>
+<style>section > h2 { margin-bottom: 28px; }</style>

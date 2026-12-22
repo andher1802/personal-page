@@ -1,0 +1,10 @@
+---
+import Base from '../../layouts/Base.astro';
+import ProjectGrid from '../../components/ProjectGrid.astro';
+import { allProjects } from '../../lib/content';
+const intro = 'Here are a selection of projects that I have worked on over the years.';
+---
+<Base title="Projects" description={intro}>
+  <header class="band page-head"><div><h1>Selected projects</h1><p>{intro}</p></div></header>
+  <div class="band"><ProjectGrid projects={await allProjects()} /></div>
+</Base>

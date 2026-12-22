@@ -1,0 +1,95 @@
+---
+import 'katex/dist/katex.min.css';
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import Base from './Base.astro';
+import { allPosts, day, excerpt, tagSlug, titleOf } from '../lib/content';
+interface Props { entry: CollectionEntry<'blog'> | CollectionEntry<'projects'> }
+const { entry } = Astro.props;
+const { data } = entry;
+const isPost = entry.collection === 'blog';
+const words = (entry.body ?? '').split(/\s+/).length;
+const series = entry.collection === 'blog' && entry.data.series
+  ? (await allPosts()).filter((p) => p.data.series === entry.data.series).sort((a, b) => a.data.part - b.data.part)
+  : [];
+---
+<Base title={titleOf(entry)} description={excerpt(entry, 155)} image={data.image} article={isPost ? data.date : undefined}>
+  <article data-pagefind-body>
+    <header class="band page-head">
+      <div>
+        <p class="back" data-pagefind-ignore><a href={isPost ? '/blog/' : '/projects/'}>{isPost ? 'Blogs' : 'Projects'}</a></p>
+        <h1 data-pagefind-meta="title">{titleOf(entry)}</h1>
+        {isPost && <p><time datetime={data.date.toISOString().slice(0, 10)}>{day(data.date)}</time>, {Math.max(1, Math.round(words / 220))} min read</p>}
+        {'link' in data && data.link && <p><a class="button" href={data.link}>View the source: {new URL(data.link).hostname.replace('www.', '')}</a></p>}
+      </div>
+    </header>
+    <div class="band">
+      <div class="columns">
+        <div class="prose"><slot /></div>
+        <aside data-pagefind-ignore>
+          {data.image && <Image src={data.image} alt={data.imageAlt} width={760} />}
+          {series.length > 1 && (
+            <nav aria-label="Posts in this series">
+              <h2>In this series</h2>
+              <ol class="plain">
+                {series.map((p) => <li>{p.id === entry.id ? <strong aria-current="page">{titleOf(p)}</strong> : <a href={`/blog/${p.id}/`}>{titleOf(p)}</a>}</li>)}
+              </ol>
+            </nav>
+          )}
+          <h2>Topics</h2>
+          <ul class="tags">{data.tags.map((t) => <li><a href={`/tags/${tagSlug(t)}/`}>{t}</a></li>)}</ul>
+        </aside>
+      </div>
+    </div>
+  </article>
+</Base>
+
+<script>
+  for (const pre of document.querySelectorAll<HTMLPreElement>('.prose pre:not(:has(> code.language-mermaid))')) {
+    pre.tabIndex = 0;
+    const box = document.createElement('div');
+    const button = document.createElement('button');
+    box.className = 'code';
+    button.type = 'button';
+    button.textContent = 'Copy';
+    pre.replaceWith(box);
+    box.append(pre, button);
+    button.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(pre.innerText);
+        button.textContent = 'Copied';
+      } catch {
+        button.textContent = 'Copy failed';
+      }
+      setTimeout(() => (button.textContent = 'Copy'), 1600);
+    });
+  }
+  // The diagram library is large, so only posts with diagrams fetch it.
+  const diagrams = [...document.querySelectorAll<HTMLElement>('pre:has(> code.language-mermaid)')];
+  if (diagrams.length) {
+    const { default: mermaid } = await import('mermaid');
+    mermaid.initialize({ startOnLoad: false, theme: 'neutral' });
+    for (const [i, pre] of diagrams.entries()) {
+      try {
+        const { svg } = await mermaid.render(`diagram-${i}`, pre.textContent ?? '');
+        pre.innerHTML = svg;
+        pre.dataset.language = 'mermaid';
+      } catch (error) {
+        console.error('Diagram could not be drawn', error); // the source stays readable
+      }
+    }
+  }
+</script>
+
+<style>
+  .back { margin: 0 0 14px !important; font-size: 1rem !important; }
+  h1 { max-width: 24ch; font-size: clamp(1.9rem, 1.3rem + 2.4vw, 3rem); }
+  .columns { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: clamp(32px, 6vw, 88px); }
+  aside h2 { font-size: 1.05rem; margin: 30px 0 8px; }
+  aside img { width: 100%; border-radius: var(--corners); }
+  aside ol li { padding-block: 8px; border-top: 1px solid var(--line); font-size: 0.9375rem; }
+  @media (max-width: 900px) {
+    .columns { grid-template-columns: minmax(0, 1fr); }
+    aside { border-top: 1px solid var(--line); padding-top: 28px; max-width: 560px; }
+  }
+</style>

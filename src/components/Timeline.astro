@@ -1,0 +1,28 @@
+---
+import type { Entry } from '../content.config';
+import { markdown, month } from '../lib/content';
+interface Props { entries: Entry[] }
+const { entries } = Astro.props;
+---
+<ol class="plain">
+  {entries.map((e) => (
+    <li>
+      <p class="when">{month(e.start)} to {month(e.end)}</p>
+      <div>
+        <h3>{e.title}</h3>
+        <p class="org">{e.url ? <a href={e.url}>{e.org}</a> : e.org}</p>
+        <div class="text" set:html={markdown(e.summary)} />
+        {e.link && <a href={e.link.url}>{e.link.label}</a>}
+      </div>
+    </li>
+  ))}
+</ol>
+<style>
+  li { display: grid; grid-template-columns: 13rem minmax(0, 1fr); gap: 6px 32px; padding-block: 30px; border-top: 1px solid var(--line); }
+  .when { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .org { margin: 4px 0 0; color: var(--muted); }
+  .text { max-width: 72ch; }
+  .text :global(ul) { padding-left: 1.1em; }
+  .text :global(li) { margin-block: 0.5em; }
+  @media (max-width: 760px) { li { grid-template-columns: minmax(0, 1fr); } }
+</style>

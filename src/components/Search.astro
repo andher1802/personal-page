@@ -1,0 +1,78 @@
+---
+// Search runs in the browser on an index that `pnpm build` creates.
+---
+<button id="search-open" type="button" aria-label="Search">
+  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m15.5 15.5 5 5" /></svg>
+</button>
+<dialog id="search" aria-label="Search this site">
+  <form method="dialog">
+    <input id="search-input" type="search" placeholder="Search posts and projects" aria-label="Search posts and projects" autocomplete="off" />
+    <button>Close</button>
+  </form>
+  <p id="search-status" role="status"></p>
+  <ul id="search-results" class="plain"></ul>
+</dialog>
+
+<script>
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  const dialog = $<HTMLDialogElement>('search');
+  const input = $<HTMLInputElement>('search-input');
+  const status = $('search-status');
+  const list = $('search-results');
+  let engine: any;
+  let latest = 0;
+
+  $('search-open').addEventListener('click', async () => {
+    dialog.showModal();
+    input.focus();
+    if (engine) return;
+    const path = '/pagefind/pagefind.js';
+    try {
+      engine = await import(/* @vite-ignore */ path);
+      if (input.value) run();
+    } catch {
+      status.textContent = 'Search works on the built site: run pnpm build, then pnpm preview.';
+    }
+  });
+  dialog.addEventListener('click', (e) => e.target === dialog && dialog.close());
+  dialog.querySelector('form')!.addEventListener('submit', (e) => {
+    // Enter in the field searches; only the button closes.
+    if ((e.submitter as HTMLElement | null) && document.activeElement === input) e.preventDefault();
+  });
+  input.addEventListener('input', run);
+
+  async function run() {
+    if (!engine) return;
+    const turn = ++latest;
+    const query = input.value.trim();
+    const found = query ? (await engine.search(query)).results.slice(0, 8) : [];
+    const pages = await Promise.all(found.map((r: any) => r.data()));
+    if (turn !== latest) return;
+    status.textContent = query && !pages.length ? `No results for “${query}”.` : '';
+    list.replaceChildren(
+      ...pages.map((p: any) => {
+        const li = document.createElement('li');
+        const a = document.createElement('a');
+        const text = document.createElement('p');
+        a.href = p.url;
+        a.textContent = p.meta.title;
+        text.innerHTML = p.excerpt; // built by Pagefind from this site's own pages
+        li.append(a, text);
+        return li;
+      }),
+    );
+  }
+</script>
+
+<style>
+  dialog { width: min(640px, calc(100vw - 32px)); max-height: 76dvh; margin-top: 10dvh; padding: 20px; border: 1px solid var(--line); border-radius: var(--corners); background: var(--bg); color: var(--ink); }
+  dialog::backdrop { background: rgb(0 0 0 / 0.5); }
+  form { display: flex; gap: 8px; }
+  input { flex: 1; min-height: 46px; padding: 6px 14px; font: inherit; color: inherit; background: var(--tint); border: 1px solid var(--line); border-radius: var(--corners); }
+  dialog form button { width: auto !important; padding: 0 12px; }
+  #search-status:empty { display: none; }
+  ul :global(li) { padding-block: 14px; border-bottom: 1px solid var(--line); }
+  ul :global(li a) { font-weight: 600; }
+  ul :global(p) { margin: 4px 0 0; font-size: 0.9375rem; color: var(--muted); }
+  ul :global(mark) { background: var(--heat-1); color: #1a1a1a; }
+</style>

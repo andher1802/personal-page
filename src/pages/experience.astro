@@ -1,0 +1,33 @@
+---
+import Base from '../layouts/Base.astro';
+import Timeline from '../components/Timeline.astro';
+import { getProfile } from '../lib/content';
+const { data: me } = await getProfile();
+---
+<Base title="Experience" description={`Work experience, education, skills, awards and languages of ${me.fullName}, ${me.role}.`}>
+  <header class="band page-head">
+    <div>
+      <h1>Experience</h1>
+      <p>{me.role}</p>
+      {me.cv && <p><a class="button" href={me.cv}>Download CV</a></p>}
+    </div>
+  </header>
+  <section class="band"><h2>Work</h2><Timeline entries={me.work} /></section>
+  <section class="band tinted"><h2>Education</h2><Timeline entries={me.education} /></section>
+  <section class="band">
+    <div class="facts">
+      <div><h2>Skills</h2><ul class="plain">{me.skills.map((s) => <li>{s}</li>)}</ul></div>
+      <div><h2>Languages</h2><ul class="plain">{me.languages.map((l) => <li>{l.name}, {l.level}</li>)}</ul></div>
+      <div>
+        <h2>Awards</h2>
+        <ul class="plain">{me.awards.map((a) => <li>{a.url ? <a href={a.url}>{a.title}</a> : a.title}<br />{a.awarder}. {a.summary}</li>)}</ul>
+      </div>
+    </div>
+  </section>
+</Base>
+<style>
+  section > h2 { margin-bottom: 28px; }
+  .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 36px; }
+  .facts li { padding-block: 10px; border-top: 1px solid var(--line); }
+  .facts ul { margin-top: 18px; }
+</style>

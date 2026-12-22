@@ -1,0 +1,64 @@
+/* Each palette sets the header field, the map and the accent.
+   To add one: copy a block, rename it, and add the name to Palette in src/site.config.ts.
+   light-dark(a, b) means: a in the light theme, b in the dark theme. */
+[data-palette='ocean'] {
+  --field: light-dark(#0b4c61, #08303e);
+  --on-field: #f4fbfc;
+  --land: light-dark(#1c6c83, #14495a);
+  --heat-1: #f6dfae;
+  --heat-2: #f9b071;
+  --heat-3: #f57842;
+  --heat-4: #dc3b2c;
+  --accent: light-dark(#0b6480, #7fd0e6);
+  --tint: light-dark(#e9f2f4, #12282f);
+  --bg: light-dark(#ffffff, #0b1a20);
+}
+[data-palette='dusk'] {
+  --field: light-dark(#3b2a6e, #241a45);
+  --on-field: #faf7ff;
+  --land: light-dark(#59469a, #3c2f6b);
+  --heat-1: #f9d5e4;
+  --heat-2: #f79dbb;
+  --heat-3: #ee5d86;
+  --heat-4: #cc2c5f;
+  --accent: light-dark(#5a3cb4, #bda8ff);
+  --tint: light-dark(#f0edf8, #221c36);
+  --bg: light-dark(#ffffff, #15111f);
+}
+[data-palette='forest'] {
+  --field: light-dark(#1d4a35, #133023);
+  --on-field: #f6fbf4;
+  --land: light-dark(#34694f, #234a37);
+  --heat-1: #f0f0b4;
+  --heat-2: #e4d35c;
+  --heat-3: #f1a22f;
+  --heat-4: #dc671f;
+  --accent: light-dark(#1d6a46, #8fd6ac);
+  --tint: light-dark(#ebf3ec, #17281f);
+  --bg: light-dark(#ffffff, #0e1a14);
+}
+[data-palette='paper'] {
+  --field: light-dark(#e6ecee, #1b2226);
+  --on-field: light-dark(#142229, #eef3f5);
+  --land: light-dark(#becbd0, #35414a);
+  --heat-1: #f8c79d;
+  --heat-2: #f2905a;
+  --heat-3: #df522f;
+  --heat-4: #a62a1c;
+  --accent: light-dark(#ab3719, #ff9f7f);
+  --tint: light-dark(#f1f4f5, #1d2428);
+  --bg: light-dark(#ffffff, #12171a);
+}
+
+[data-fonts='grotesk'] {
+  --display: 'Archivo Variable', 'Helvetica Neue', Arial, sans-serif;
+  --display-weight: 650;
+  --display-stretch: 112%;
+  --display-tracking: -0.02em;
+}
+[data-fonts='editorial'] {
+  --display: 'Newsreader Variable', Georgia, serif;
+  --display-weight: 500;
+  --display-stretch: 100%;
+  --display-tracking: -0.015em;
+}

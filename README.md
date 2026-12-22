@@ -95,10 +95,18 @@ Each page gets its title, description, canonical address, link-preview tags and 
 For AI agents the build also writes:
 
 - `/llms.txt`: who you are as a list of facts (role, domain, degree, stack, location, contact), then a map of the site.
-- `/index.md`, `/experience.md`, `/projects.md` and `/publications.md`: those pages as Markdown.
+- `/index.md`, `/experience.md`, `/projects.md`, `/publications.md` and `/work-with-me.md`: those pages as Markdown.
 - A Markdown copy of every post and project at its address with `.md` in place of the last `/`.
 - `/llms-full.txt`: everything in one file.
 
 Every page carries schema.org data for you as a `Person`: job title, occupation and skills, degrees, workplace and what you know about. Each publication is a `ScholarlyArticle` identified by its DOI. The footer links the plain-text files, and `public/robots.txt` allows all crawlers; edit it to exclude any.
 
-After the site is live, add it to [Google Search Console](https://search.google.com/search-console) and submit `/sitemap-index.xml` there.
+## Getting found
+
+The site is built so search engines can read who you are: every page has its own title and description, a sitemap, and schema.org data naming you, your job title, skills and degrees. Three things are yours to do, once:
+
+1. **Google Search Console** (search.google.com/search-console): add `https://andreshernandez.dev`, choose the "HTML tag" method, paste the code into `verification.google` in `src/site.config.ts`, publish, then press Verify. Under Sitemaps, submit `sitemap-index.xml`.
+2. **Bing Webmaster Tools** (bing.com/webmasters): the same, with `verification.bing`. Bing's index also feeds several AI assistants.
+3. **Links to the site**: put the address on your LinkedIn, GitHub, Google Scholar and ResearchGate profiles. Links from pages about you are what tells a search engine the site is yours.
+
+The "Work with me" page (`/work-with-me/`) is the one written for recruiters and companies. Its facts come from `hire` in the profile (roles, engagements, work mode, work authorization) and its heading and description from `hire` in `src/site.config.ts`. Remove `hire` from the profile and the "Hire me" menu entry to drop it.

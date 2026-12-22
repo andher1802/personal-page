@@ -31,12 +31,11 @@ const band = (i: number) => ['band', i % 2 === 1 && 'tinted'];
   <section class:list={['hero', site.home.map ? `with-${site.home.map}` : 'solo']}>
     <div class="intro">
       {(here || me.location) && <p class="label where">{[here, me.location].filter(Boolean).join(' · ')}</p>}
-      <h1>{me.name}</h1>
-      <p class="role">{me.role}</p>
+      <h1>{me.name}<span class="comma">, </span><span class="role">{me.role}</span></h1>
       <p class="statement">{me.tagline}</p>
       <p class="actions">
-        {me.cv && <a class="button solid" href={me.cv}>Download CV</a>}
-        <a class="button" href={`mailto:${me.email}`}>E-mail me</a>
+        {me.hire ? <a class="button solid" href="/work-with-me/">Work with me</a> : <a class="button solid" href={`mailto:${me.email}`}>E-mail me</a>}
+        {me.cv && <a class="button" href={me.cv}>Download CV</a>}
         <a class="label plain-copy" href="/index.md">This profile as Markdown</a>
       </p>
     </div>
@@ -118,7 +117,9 @@ const band = (i: number) => ['band', i % 2 === 1 && 'tinted'];
   .hero.solo { grid-template-columns: minmax(0, 1fr); padding-block: clamp(64px, 10vw, 140px); }
   .hero h1 { font-size: clamp(2.6rem, 1.6rem + 3.6vw, 4.4rem); line-height: 0.98; }
   .where { margin: 0 0 14px; color: var(--on-field-muted); }
-  .role { font-family: var(--display); font-stretch: var(--display-stretch); font-size: clamp(1.2rem, 1rem + 0.8vw, 1.6rem); line-height: 1.25; margin: 16px 0 0; max-width: 19em; text-wrap: balance; }
+  /* The role is part of the heading, so a search engine reads name and role together; it is set as its own line. */
+  .role { display: block; font-weight: 400; font-size: clamp(1.2rem, 1rem + 0.8vw, 1.6rem); line-height: 1.25; margin: 16px 0 0; max-width: 19em; text-wrap: balance; }
+  .comma { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .statement { max-width: 44ch; font-size: 1.125rem; }
   .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 28px 0 0; }
   .plain-copy { color: var(--on-field); padding: 12px 6px; }

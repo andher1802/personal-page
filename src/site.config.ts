@@ -27,8 +27,16 @@ export const site = {
     { label: 'Projects', href: '/projects/' },
     { label: 'Publications', href: '/publications/' },
     { label: 'Writing', href: '/blog/' },
+    { label: 'Hire me', href: '/work-with-me/' },
   ],
 
+  hire: {
+    /** The page for recruiters and companies. Its facts come from `hire` in the profile. */
+    heading: 'Hire a senior geospatial data engineer and data scientist',
+    /** The same, as the headline in search results. */
+    title: 'Hire a Senior Geospatial Data Engineer and Data Scientist',
+    description: 'Hire a senior geospatial data engineer and data scientist with a PhD in Geoinformatics: remote from Berlin, for full-time roles and consulting projects.',
+  },
   projects: {
     /** The sentence under the heading of the projects page, also its description for search engines and agents. */
     intro: 'Geospatial software, spatiotemporal models of epidemics and a national health app, each with my role, the methods and tools used, and where the work was published.',
@@ -55,6 +63,13 @@ export const site = {
 
   /** Hide the emoji at the start of post titles. */
   hideTitleEmoji: true,
+
+  /** Proof to search engines that the site is yours, so you can submit the sitemap and see what people search for.
+   *  Paste the code each one gives you for its "HTML tag" method. See "Getting found" in the README. */
+  verification: {
+    google: '', // Google Search Console
+    bing: '', // Bing Webmaster Tools
+  },
 
   /** Set to '' to turn analytics off. Only loaded on the published site. */
   googleAnalytics: 'G-P1PVF8Z6NV',

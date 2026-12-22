@@ -7,7 +7,7 @@ const { data: me } = await getProfile();
 const intro = `Peer-reviewed studies by ${me.fullName} in spatial epidemiology, geoinformatics and biomedical informatics.`;
 const scholar = me.links.find((l) => /scholar/i.test(l.label));
 ---
-<Base title="Publications" kind="CollectionPage" description={intro} markdown="/publications.md" schema={me.publications.map(scholarlyArticle)}>
+<Base title="Publications in Geoinformatics and Spatial Epidemiology" crumbs={[{ name: 'Publications', href: '/publications/' }]} kind="CollectionPage" description={intro} markdown="/publications.md" schema={me.publications.map(scholarlyArticle)}>
   <header class="band page-head">
     <div>
       <h1>Publications</h1>

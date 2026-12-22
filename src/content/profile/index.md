@@ -7,7 +7,20 @@ role: Senior Geospatial Data Engineer and Data Scientist
 tagline: PhD in Geoinformatics. I build cloud-native geospatial data platforms and take spatiotemporal models from research papers to production services.
 location: Berlin, Germany
 # What you want to be contacted for. Shown in the footer, in /llms.txt and in /index.md.
-# openTo: "Senior and staff geospatial roles, consulting and speaking"
+openTo: senior and staff roles in geospatial data engineering and data science, and consulting or freelance projects
+# The "Work with me" page, written for recruiters and companies.
+hire:
+  # Job titles you fit, worded the way a recruiter would search for them.
+  roles:
+    - Senior Geospatial Data Engineer
+    - Staff Geospatial Data Engineer
+    - Senior Geospatial Data Scientist
+    - Earth Observation Data Engineer
+  engagements:
+    - Full-time senior and staff roles
+    - Consulting and freelance projects
+  workMode: Remote from Berlin, for companies in Germany, the EU and worldwide
+  authorization: Authorized to work in Germany
 avatar: ./avatar.png
 email: andresmauricio.hernandezcamacho@gmail.com
 cv: /uploads/andreshernandez_cv.pdf

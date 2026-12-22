@@ -95,7 +95,7 @@ Each page gets its title, description, canonical address, link-preview tags and 
 For AI agents the build also writes:
 
 - `/llms.txt`: who you are as a list of facts (role, domain, degree, stack, location, contact), then a map of the site.
-- `/index.md`, `/experience.md` and `/publications.md`: those pages as Markdown.
+- `/index.md`, `/experience.md`, `/projects.md` and `/publications.md`: those pages as Markdown.
 - A Markdown copy of every post and project at its address with `.md` in place of the last `/`.
 - `/llms-full.txt`: everything in one file.
 

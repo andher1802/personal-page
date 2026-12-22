@@ -16,6 +16,7 @@
 .pin i { flex: none; width: 12px; height: 12px; border-radius: 50%; background: var(--map-accent); border: 2px solid var(--map-water); box-shadow: 0 0 0 0 var(--map-accent); }
 .pin.left { flex-direction: row-reverse; }
 .pin span { padding: 3px 8px; border-radius: 4px; background: rgb(5 8 12 / 0.78); white-space: nowrap; }
+.pin em { font-style: normal; }
 .pin b { display: block; font: 700 0.9375rem/1.2 var(--mono); color: var(--heat-4); }
 /* On the globe only the current place is named. */
 .globe .pin span { display: none; }

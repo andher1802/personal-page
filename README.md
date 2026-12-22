@@ -18,7 +18,7 @@ pnpm preview   # serves the built site, search included
 | CV | `public/uploads/andreshernandez_cv.pdf` |
 | A palette's exact colours, or a new palette | `src/styles/palettes.css` |
 
-The globe on the home page and the experience page is drawn from the jobs and degrees in the profile. For a job in a new city, add the city under `places` and name it in the job's `place`. A place can be the exact building: the globe flies to the coordinates you give.
+The globe on the home page and the experience page is drawn from the jobs and degrees in the profile. For a job in a new city, add the city under `places` and name it in the job's `place`. A place can be the exact building: when the tour plays on the home page, and as the experience page is read, the globe flies in to the coordinates you give. `map.placeZoom` in `src/site.config.ts` sets how close (15 shows the building and its streets; `false` keeps the whole globe in view).
 
 ## The profile
 

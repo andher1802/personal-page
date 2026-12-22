@@ -21,6 +21,8 @@
 /* On the globe only the current place is named. */
 .globe .pin span { display: none; }
 .globe .pin.on span { display: block; }
+/* Close up a pin names an institution, which can be long: let it wrap inside the map. */
+.globe[data-close] .pin.on span { white-space: normal; max-width: 12em; }
 .globe .pin.on i { background: var(--heat-4); animation: ping 1.8s ease-out infinite; }
 @keyframes ping { to { box-shadow: 0 0 0 16px transparent; } }
 @media (prefers-reduced-motion: reduce) { .globe .pin.on i { animation: none; } }

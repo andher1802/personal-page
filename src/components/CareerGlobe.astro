@@ -12,7 +12,7 @@ const { tour = false, follow = false } = Astro.props;
 const { steps } = career((await getProfile()).data);
 const now = steps.at(-1)!;
 ---
-<div class="globe" data-map="/career-map.json" data-style={site.map.style} data-tour={tour && site.home.tour ? '' : undefined} data-follow={follow ? '' : undefined}>
+<div class="globe" data-map="/career-map.json" data-style={site.map.style} data-tour={tour && site.home.tour ? '' : undefined} data-follow={follow ? '' : undefined} data-zoom={site.map.placeZoom || undefined}>
   <div class="poster"><CareerMap caption={false} /></div>
   <div class="gl"></div>
   <div class="hud">
@@ -29,6 +29,7 @@ const now = steps.at(-1)!;
         <button type="button" data-act="prev" aria-label="Previous step">←</button>
         <button type="button" data-act="play">Play</button>
         <button type="button" data-act="next" aria-label="Next step">→</button>
+        <button type="button" data-act="out">Whole globe</button>
       </div>
     )}
   </div>
@@ -54,7 +55,9 @@ const now = steps.at(-1)!;
   .steps i { display: block; height: 4px; border-radius: 2px; background: var(--map-line); }
   .steps button[aria-current] i { background: var(--heat-4); }
   .steps button:hover i { background: var(--map-accent); }
-  .controls { display: flex; gap: 8px; margin-top: 4px; }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+  /* The way back out is offered once the globe has flown in to a place. */
+  .globe:not([data-close]) [data-act='out'] { display: none; }
   .controls button { min-width: 44px; min-height: 40px; padding: 0 12px; background: none; border: 1px solid var(--map-line); border-radius: var(--corners); color: inherit; font-size: 0.875rem; }
   .controls button:hover { border-color: var(--map-accent); }
   /* The panel's buttons do nothing until the globe is drawn. */

@@ -29,6 +29,10 @@ export const site = {
     { label: 'Writing', href: '/blog/' },
   ],
 
+  projects: {
+    /** The sentence under the heading of the projects page, also its description for search engines and agents. */
+    intro: 'Geospatial software, spatiotemporal models of epidemics and a national health app, each with my role, the methods and tools used, and where the work was published.',
+  },
   home: {
     /** Reorder or delete entries to change the home page. */
     sections: ['about', 'expertise', 'projects', 'publications', 'posts', 'path'] as Section[],

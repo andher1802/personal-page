@@ -33,6 +33,14 @@ const { legend } = projectMap(spec);
 </script>
 <style>
   figure { margin: 0; }
+  /* A card has little room: a label shows its value alone, and plain place names
+     give way to the values. The project's page shows every name. */
+  .card { container-type: inline-size; }
+  @container (max-width: 620px) {
+    .card :global(.pin span) { white-space: normal; max-width: 11.5em; }
+    .card :global(.pin span:has(b) em) { display: none; }
+    .card :global(.gl:has(.pin b) .pin span:not(:has(b))) { display: none; }
+  }
   .frame { width: 100%; height: 100%; }
   .page .frame { height: clamp(380px, 68vh, 680px); }
   figcaption { display: flex; flex-wrap: wrap; gap: 8px 40px; align-items: baseline; padding: 14px var(--gutter) 0; max-width: calc(1180px + 2 * var(--gutter)); margin-inline: auto; font-size: 0.9375rem; }

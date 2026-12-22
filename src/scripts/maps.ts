@@ -84,7 +84,7 @@ function pin(name: string, label = '', side = 'right') {
   el.className = `pin ${side}`;
   el.append(document.createElement('i'));
   const text = el.appendChild(document.createElement('span'));
-  text.textContent = name;
+  text.appendChild(document.createElement('em')).textContent = name;
   if (label) text.appendChild(document.createElement('b')).textContent = label;
   return el;
 }
@@ -128,8 +128,21 @@ function project(lib: GL, el: HTMLElement, data: Extract<Data, { kind: 'project'
       filter: ['has', 't'],
       paint: { 'fill-extrusion-color': ramp(c) as any, 'fill-extrusion-height': height(still.matches ? 1 : 0), 'fill-extrusion-opacity': 0.88 },
     });
-    for (const m of data.markers)
-      new lib.Marker({ element: pin(m.name, m.label, m.side), anchor: m.side === 'left' ? 'right' : 'left', offset: [m.side === 'left' ? 6 : -6, 0] }).setLngLat(m.at).addTo(map);
+    const mark = (m: (typeof data.markers)[number], side: string) =>
+      new lib.Marker({ element: pin(m.name, m.label, side), anchor: side === 'left' ? 'right' : 'left', offset: [side === 'left' ? 6 : -6, 0] }).setLngLat(m.at).addTo(map);
+    const frame = box.getBoundingClientRect();
+    for (const m of data.markers) {
+      const marker = mark(m, m.side);
+      // A label that runs off the edge moves to the other side of its point, if it fits there.
+      const label = marker.getElement().getBoundingClientRect();
+      const point = map.project(m.at).x;
+      const cut = m.side === 'left' ? label.left < frame.left : label.right > frame.right;
+      const room = m.side === 'left' ? frame.width - point : point;
+      if (cut && room > label.width) {
+        marker.remove();
+        mark(m, m.side === 'left' ? 'right' : 'left');
+      }
+    }
     el.dataset.state = 'ready';
 
     if (!still.matches) {

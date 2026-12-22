@@ -21,10 +21,21 @@ const portable = (body: string) =>
 
 const headingsWithoutEmoji = (body: string) => body.replace(/^(#{1,6} )(.*)$/gm, (_, marks: string, text: string) => marks + plainTitle(text));
 
+/** A project's facts: who did what with which tools, and where it was published. */
+const projectFacts = (me: Me, p: CollectionEntry<'projects'>) => {
+  const paper = publicationOf(me, p.id);
+  return [
+    ...(p.data.role ? [`- Role: ${p.data.role}`] : []),
+    ...(p.data.methods.length ? [`- Methods: ${p.data.methods.join(', ')}`] : []),
+    ...(p.data.tools.length ? [`- Tools: ${p.data.tools.join(', ')}`] : []),
+    ...(p.data.outcome ? [`- Outcome: ${p.data.outcome}`] : []),
+    ...(paper ? [`- Paper: ${cite(paper)}`] : []),
+  ];
+};
+
 export async function asMarkdown(p: Page, level = 1) {
   const { data: me } = await getProfile();
   const deeper = '#'.repeat(level - 1);
-  const paper = p.collection === 'projects' ? publicationOf(me, p.id) : undefined;
   const lines = [
     `${'#'.repeat(level)} ${titleOf(p)}`,
     '',
@@ -33,15 +44,7 @@ export async function asMarkdown(p: Page, level = 1) {
     `- Author: ${me.fullName}`,
     `- Published: ${iso(p.data.date)}${p.data.updated ? `, updated ${iso(p.data.updated)}` : ''}`,
     `- Web page: ${pageUrl(p)}`,
-    ...(p.collection === 'projects'
-      ? [
-          ...(p.data.role ? [`- Role: ${p.data.role}`] : []),
-          ...(p.data.methods.length ? [`- Methods: ${p.data.methods.join(', ')}`] : []),
-          ...(p.data.tools.length ? [`- Tools: ${p.data.tools.join(', ')}`] : []),
-          ...(p.data.outcome ? [`- Outcome: ${p.data.outcome}`] : []),
-          ...(paper ? [`- Paper: ${cite(paper)}`] : []),
-        ]
-      : []),
+    ...(p.collection === 'projects' ? projectFacts(me, p) : []),
     ...('link' in p.data && p.data.link ? [`- Source: ${p.data.link}`] : []),
     ...(p.data.tags.length ? [`- Topics: ${p.data.tags.join(', ')}`] : []),
     `- License: ${site.license.label}`,
@@ -119,6 +122,7 @@ export async function llmsIndex() {
     '',
     '## Projects',
     '',
+    `- [All projects](${site.url}/projects.md): Every project with its role, methods, tools and outcome`,
     ...(await allProjects()).map(item),
     '',
     '## Blog posts',
@@ -193,6 +197,33 @@ export async function experienceMarkdown() {
 }
 
 /** /publications.md: the publications page as Markdown. */
+/** /projects.md: every project with its facts, as Markdown. */
+export async function projectsMarkdown() {
+  const { me } = await about();
+  const projects = await allProjects();
+  return [
+    `# Projects of ${me.fullName}`,
+    '',
+    `> ${site.projects.intro}`,
+    '',
+    `- Web page: ${site.url}/projects/`,
+    '',
+    ...projects.flatMap((p) => [
+      `## ${titleOf(p)}`,
+      '',
+      excerpt(p, 320),
+      '',
+      `- Full text: ${markdownUrl(p)}`,
+      `- Web page: ${pageUrl(p)}`,
+      `- Date: ${iso(p.data.date)}`,
+      ...projectFacts(me, p),
+      ...(p.data.link ? [`- Source: ${p.data.link}`] : []),
+      ...(p.data.tags.length ? [`- Topics: ${p.data.tags.join(', ')}`] : []),
+      '',
+    ]),
+  ].join('\n');
+}
+
 export async function publicationsMarkdown() {
   const { me } = await about();
   return [`# Publications of ${me.fullName}`, '', `> Peer-reviewed studies by ${me.fullName}, ${me.role.toLowerCase()}.`, '', `- Web page: ${site.url}/publications/`, '', ...publicationLines(me), ''].join('\n');

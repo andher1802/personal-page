@@ -1,10 +1,26 @@
 ---
 import Base from '../../layouts/Base.astro';
 import ProjectGrid from '../../components/ProjectGrid.astro';
-import { allProjects } from '../../lib/content';
-const intro = 'A selection of projects I have worked on: spatial epidemiology research, a national health app and geospatial software.';
+import { allProjects, excerpt, titleOf } from '../../lib/content';
+import { site } from '../../site.config';
+const projects = await allProjects();
+const intro = site.projects.intro;
+// The same list for search engines and agents: each project in order, with its address.
+const list = {
+  '@type': 'ItemList',
+  '@id': `${site.url}/projects/#list`,
+  name: 'Projects',
+  numberOfItems: projects.length,
+  itemListElement: projects.map((p, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    url: `${site.url}/projects/${p.id}/`,
+    name: titleOf(p),
+    description: excerpt(p, 200),
+  })),
+};
 ---
-<Base title="Projects" kind="CollectionPage" description={intro}>
-  <header class="band page-head"><div><h1>Selected projects</h1><p>{intro}</p></div></header>
-  <div class="band"><ProjectGrid projects={await allProjects()} /></div>
+<Base title="Projects" kind="CollectionPage" description={intro} markdown="/projects.md" schema={[list]}>
+  <header class="band page-head"><div><h1>Projects</h1><p>{intro}</p></div></header>
+  <div class="band"><ProjectGrid projects={projects} /></div>
 </Base>

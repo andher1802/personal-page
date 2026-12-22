@@ -1,6 +1,7 @@
 ---
-title: "Program Director & Product Owner 'ClicSalud' National Health-Tech App"
+title: "Program Director & Product Owner: 'ClicSalud', a National Health-Tech App"
 date: 2016-07-01
+summary: "ClicSalud, Colombia's national health app: led from concept to launch at the Ministry of ICT, reaching 20,000+ users in three months."
 image: ./card.jpg # link preview: a screenshot of the map below
 imageAlt: "Map of Colombia with Bogotá marked: 20,352 users in 3 months"
 link: https://www.minsalud.gov.co/Paginas/20.000-colombianos-ya-tienen-ClicSalud.aspx

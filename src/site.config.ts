@@ -8,9 +8,11 @@ export type Section = 'about' | 'projects' | 'posts' | 'education';
 
 export const site = {
   url: 'https://andreshernandez.dev',
-  title: 'Andres Hernandez - Data Scientist',
+  /** Shown in browser tabs and as the headline in search results. */
+  title: 'Andres Hernandez | Geospatial Data Engineer and Data Scientist',
+  /** The text under that headline in search results: one sentence, up to about 155 characters. */
   description:
-    'Andres Hernandez-Camacho, senior data scientist: spatiotemporal machine learning, geospatial engineering and health research.',
+    'Andres Hernandez-Camacho is a geospatial data engineer and data scientist in Berlin: cloud-native geospatial pipelines, spatiotemporal ML and health research.',
   lang: 'en',
 
   /** Look. Run `pnpm dev` to try every combination from the panel in the corner. */

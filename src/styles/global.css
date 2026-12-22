@@ -97,7 +97,7 @@ pre { overflow-x: auto; padding: 18px 20px; border: 1px solid var(--line); borde
 .code button { position: absolute; top: 8px; right: 8px; min-height: 34px; padding: 2px 12px; font-size: 0.8125rem; border: 1px solid var(--line); border-radius: var(--corners); background: var(--bg); }
 .katex-display { overflow-x: auto; overflow-y: hidden; padding-block: 6px; }
 /* Diagrams carry their own colours, so they sit on white in both themes. */
-pre[data-language='mermaid'] { background: #fff; color: #333; text-align: center; }
+pre[data-language='mermaid'] { background: var(--field); color: var(--on-field); border: 1px solid var(--map-line); text-align: center; }
 pre[data-language='mermaid'] svg { height: auto; }
 
 @media (prefers-reduced-motion: no-preference) {

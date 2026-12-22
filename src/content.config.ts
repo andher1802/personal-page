@@ -1,6 +1,7 @@
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
+import { COVERS } from './lib/covers';
 
 // Folder names become URLs, unchanged: blog/my_post/index.md -> /blog/my_post/
 const pages = (dir: string) =>
@@ -16,9 +17,12 @@ const blog = defineCollection({
     z.object({
       title: z.string(),
       date: z.coerce.date(),
-      summary: z.string().optional(), // defaults to the first paragraph
+      updated: z.coerce.date().optional(), // set when you revise a post; search engines read it
+      summary: z.string().optional(), // one sentence, up to 155 characters; shown in lists and search results
+      takeaways: z.array(z.string()).default([]), // "Key points" box at the top of the post
       tags: z.array(z.string()).default([]),
-      image: image().optional(),
+      cover: z.enum(COVERS).optional(), // a drawn cover from src/lib/covers.ts
+      image: image().optional(), // or your own picture, used when there is no cover
       imageAlt: z.string().default(''),
       listed: z.boolean().default(true), // false: reachable by link, not in lists
       series: z.string().optional(), // posts sharing a series link to each other
@@ -33,7 +37,8 @@ const projects = defineCollection({
     z.object({
       title: z.string(),
       date: z.coerce.date(),
-      summary: z.string().optional(),
+      updated: z.coerce.date().optional(),
+      summary: z.string().optional(), // one sentence, up to 155 characters
       tags: z.array(z.string()).default([]),
       image: image().optional(),
       imageAlt: z.string().default(''),

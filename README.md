@@ -48,13 +48,31 @@ Create `src/content/blog/my_post/index.md` (or `src/content/projects/...`); the 
 
 ```yaml
 ---
-title: "My post"
+title: "My post: what it covers"
 date: 2026-01-15
+updated: 2026-03-02     # optional, set when you revise the post
+summary: "One sentence, up to about 155 characters."  # shown in lists and search results
+takeaways:              # optional, the "Key points" box at the top
+  - "One concrete thing the post teaches"
 tags: ["PostGIS"]
-image: ./featured.jpg   # optional
-summary: One sentence.  # optional, defaults to the first paragraph
+cover: polygon          # optional, a drawn cover (blog posts); or image: ./picture.jpg
 draft: true             # optional, visible only in pnpm dev
 ---
 ```
 
-Maths (`$x^2$`), highlighted code and `mermaid` diagrams work in any post. Posts with the same `series` value link to each other, ordered by `part`; `listed: false` keeps a post out of the lists.
+Maths (`$x^2$`), highlighted code and `mermaid` diagrams work in any post. Diagrams take their colours from the palette; `classDef` colours are kept, per-box `style` lines are ignored. Posts with the same `series` value link to each other, ordered by `part`; `listed: false` keeps a post out of the lists.
+
+Covers are drawn in `src/lib/covers.ts` from the palette colours, so they change with the palette: `sigmoid`, `odds`, `pipeline`, `graph`, `layers`, `polygon`, `cluster`, `footprints`. To add one, add its name to `COVERS` and a function to `draw` in that file. A PNG of each cover is built for link previews.
+
+## Search engines and AI agents
+
+Each page gets its title, description, canonical address, link-preview tags and schema.org data from the front matter and the profile; nothing to maintain by hand. What you control:
+
+- **Titles and summaries.** The `title` and `summary` of a post are what search results show. Name the tools and the outcome ("Serve PostGIS data with FastAPI"), keep the summary to one sentence.
+- **Headings.** Start sections at `##` and do not skip levels. The `##` headings become the "On this page" list.
+- **Key points.** `takeaways` gives readers and AI agents the answer before the detail.
+- **Site-wide wording.** `title` and `description` in `src/site.config.ts`, `role` and the bio in the profile.
+
+For AI agents the build also writes `/llms.txt` (a map of the site), `/llms-full.txt` (everything in one file) and a Markdown copy of every post and project at its address with `.md` in place of the last `/`. `public/robots.txt` allows all crawlers; edit it to exclude any.
+
+After the site is live, add it to [Google Search Console](https://search.google.com/search-console) and submit `/sitemap-index.xml` there.

@@ -1,16 +1,23 @@
 ---
-title: "Part 3: The Data Pipeline – Serverless ETL and Analytics with DuckDB & dbt"
+title: "Part 3: The Data Pipeline – Serverless ETL and Analytics with DuckDB and dbt"
+summary: "Build an on-demand building footprint pipeline with DuckDB and PostGIS, then transform the data with dbt running as a Kubernetes Job."
+takeaways:
+  - "Use DuckDB to stream Open Buildings Parquet files from S3 into PostGIS only when an area is requested."
+  - "Treat the local PostGIS database as a cache: query it first and ingest only when data is missing."
+  - "Build dbt staging and intermediate models that compute building bounding boxes with PostGIS."
+  - "Run dbt as a Kubernetes Job with Helm, passing database credentials through Secrets."
 date: 2025-11-28
 listed: false
 series: cloud-native-geospatial
 part: 3
+cover: footprints
 tags:
   - "DuckDB"
-  - "dtb"
+  - "dbt"
   - "Geospatial"
 ---
 
-Welcome to the finale of our series on building a cloud-native geospatial platform. In Part 1, we engineered a robust API with FastAPI and PostGIS. In Part 2, we hardened our infrastructure with Docker, Helm, and CI/CD. We have built a high-performance engine and a state-of-the-art chassis, but an engine is useless without fuel. In the geospatial world, that fuel is data—often terabytes of it.
+Welcome to the finale of our series on building a cloud-native geospatial platform. In Part 1, we engineered a robust API with FastAPI and PostGIS. In Part 2, we hardened our infrastructure with Docker, Helm, and Continuous Integration and Continuous Delivery (CI/CD). We have built a high-performance engine and a state-of-the-art chassis, but an engine is useless without fuel. In the geospatial world, that fuel is data—often terabytes of it. This post is for developers who want to load geospatial data on demand with DuckDB and transform it with dbt.
 
 In this final installment, we are solving the data engineering challenge. We will reject the traditional approach of "downloading the whole world" into our database. Instead, we will build an On-Demand Data Pipeline. We will harness DuckDB to stream building footprints from S3 directly into PostGIS only when requested, and we will deploy dbt (data build tool) as a Kubernetes Job to automate complex spatial transformations. By the end of this post, you won't just have an app; you will have a self-sustaining data ecosystem.
 
@@ -19,7 +26,7 @@ In the geospatial world, access to high-quality building footprints is a game-ch
 
 In this update to geoproject, we are implementing an "On-Demand" data pipeline. Instead of pre-loading the entire world, we will fetch building footprints dynamically from S3 using DuckDB only when a user requests a specific area. This approach minimizes storage costs while keeping the application responsive.
 
-We chose the [Google-Microsoft-OSM Open Buildings - combined by VIDA](https://source.coop/vida/google-microsoft-osm-open-buildings/README.md) because of his rich dataset, by country aggregation, and Parquet format that makes it ideal for our use case. 
+We chose the [Google-Microsoft-OSM Open Buildings - combined by VIDA](https://source.coop/vida/google-microsoft-osm-open-buildings/README.md) because of its rich dataset, its aggregation by country, and its Parquet format, which makes it ideal for our use case. 
 
 ### The Architecture: DuckDB as the Engine
 We are introducing a new architectural component: a transient ETL (Extract, Transform, Load) worker powered by DuckDB. DuckDB excels at reading Parquet files directly from S3 and can perform spatial operations on the fly.
@@ -31,7 +38,7 @@ The flow is simple:
 - Ingest: DuckDB filters the data spatially and inserts it directly into PostGIS.
 - Serve: The API returns the newly ingested data to the user.
 
-#### Step 1: Intelligent Country Lookup
+### Step 1: Intelligent Country Lookup
 The Open Buildings dataset is partitioned by country. To fetch data efficiently, we first need to know which country the user's Area of Interest (AOI) falls into.
 
 We implemented a utility in [data_pipeline/utils.py](https://github.com/geotechblogs/geospatial_project/blob/6bf485ef7c0e578a62a5edc03b8878c19f16c2f7/data_pipeline/utils.py) using geopandas and country_converter. It performs a spatial join between the user's requested geometry and a low-resolution map of world boundaries to determine the ISO country code.
@@ -120,9 +127,9 @@ By combining DuckDB's fast columnar processing with PostGIS's robust indexing, w
 
 ### Step 4. Testing the ingestion pipeline via Postman
 
-We have created a new table in the database that store the footprints that are not already queried before from the VIDA dataset. Check in our alembic models that we updated our database to be able to store the data described before [6205ce21172e_added_building_footprints_table.py](https://github.com/geotechblogs/geospatial_project/blob/6bf485ef7c0e578a62a5edc03b8878c19f16c2f7/geoproject/alembic/versions/6205ce21172e_added_building_footprints_table.py).
+We have created a new table in the database that stores the footprints from the VIDA dataset that have not been queried before. Check in our Alembic models that we updated our database to be able to store the data described above: [6205ce21172e_added_building_footprints_table.py](https://github.com/geotechblogs/geospatial_project/blob/6bf485ef7c0e578a62a5edc03b8878c19f16c2f7/geoproject/alembic/versions/6205ce21172e_added_building_footprints_table.py).
 
-Also we added a new route to return the data from the footprints, via extraction or already stored in the `building_footprints` table. And we added in a new route in the [geoproject/api/v1/building_footprints.py](https://github.com/geotechblogs/geospatial_project/blob/6bf485ef7c0e578a62a5edc03b8878c19f16c2f7/geoproject/api/v1/building_footprints.py) files.
+We also added a new route to return the data from the footprints, either extracted or already stored in the `building_footprints` table. We added this new route in the [geoproject/api/v1/building_footprints.py](https://github.com/geotechblogs/geospatial_project/blob/6bf485ef7c0e578a62a5edc03b8878c19f16c2f7/geoproject/api/v1/building_footprints.py) file.
 
 ```python
 @router.post("/", response_model=BuildingFootprints)
@@ -139,7 +146,7 @@ def get_all_building_footprints(
     return BuildingFootprints(building_footprints=list_footprints)
 ```
 
-This configuration allow us to test via postman our new extraction layer locally. Via Post request to the `http://127.0.0.1:8000/api/v1/building_footprints` endpoint with a payload 
+This configuration allows us to test our new extraction layer locally via Postman. Via a POST request to the `http://127.0.0.1:8000/api/v1/building_footprints` endpoint with a payload 
 
 ```json
 {
@@ -173,9 +180,9 @@ This configuration allow us to test via postman our new extraction layer locally
 }
 ```
 
-we get the footprints from the VIDA dataset that intersect the AOI in the payload. Take into account if the data is not in the local database it will trigger the extraction routine, which could lead to extended times depending on the dataset. I suggest to choose a small country like Malta to be able to get results quickly the first time. However, once the download is done, the data will be on your local PostGIS database and you can retrieve it almost instanly, the next time you request the same area. 
+we get the footprints from the VIDA dataset that intersect the AOI in the payload. Take into account that if the data is not in the local database it will trigger the extraction routine, which could lead to extended times depending on the dataset. I suggest choosing a small country like Malta to be able to get results quickly the first time. However, once the download is done, the data will be on your local PostGIS database and you can retrieve it almost instantly the next time you request the same area. 
 
-The example results is like the following:
+An example result looks like the following:
 
 ```json
 {
@@ -258,10 +265,10 @@ In our previous section, we built a robust ingestion pipeline using DuckDB to lo
 
 In this tutorial, we are adding dbt (data build tool) to our stack. dbt allows us to write data transformation logic using simple SQL SELECT statements, while handling the complex orchestration of creating tables and views for us. We will set up a dbt project that takes our raw building footprints and calculates useful spatial metadata—like bounding boxes—automatically.
 
-This tool will be stored in a different repo following good practices, the code for the dbt transformation pipeline is independent from the main app, but they will be deployed together via a kubernetes job, which will connect to the database via kubernetes secret credentials. Github repo for the dbt_geoproject in the following link: [dbt_geoproject](https://github.com/geotechblogs/dbt_geoproject) 
+This tool will be stored in a different repo, following good practices: the code for the dbt transformation pipeline is independent from the main app, but they will be deployed together via a Kubernetes Job, which will connect to the database via Kubernetes Secret credentials. The GitHub repo for dbt_geoproject is at the following link: [dbt_geoproject](https://github.com/geotechblogs/dbt_geoproject) 
 
 ### 1. Setting Up dbt with Poetry
-First, we need to add dbt to our python environment. Since we are using Poetry, we define our dependencies in pyproject.toml. We are installing dbt-core along with the dbt-postgres adapter to communicate with our database.
+First, we need to add dbt to our Python environment. Since we are using Poetry, we define our dependencies in pyproject.toml. We are installing dbt-core along with the dbt-postgres adapter to communicate with our database.
 
 ```toml
 [project]
@@ -352,7 +359,7 @@ models:
     intermediate:
       +materialized: table
 ```
-We have successfully integrated dbt into our geospatial stack! We now have a structured way to transform raw data into enriched, analytical-ready tables using standard SQL and PostGIS.
+We have successfully integrated dbt into our geospatial stack! We now have a structured way to transform raw data into enriched, analytics-ready tables using standard SQL and PostGIS.
 
 ## Automating Geospatial Analytics: Running dbt on Kubernetes with Helm
 
@@ -396,7 +403,7 @@ Why this matters: This setup allows us to inject database credentials (DBT_HOST,
 ### 2. Deploying Transformations as Kubernetes Jobs
 Unlike our FastAPI service, which needs to be running 24/7, dbt transformations are batch processes—they start, do the work, and finish. In Kubernetes, the perfect resource for this is a Job.
 
-We created a new Helm chart dbt_geoproject_chart to manage this. The core of this chart is dbt-job.yaml. It spins up a pod, runs the dbt command, and then shuts down (with a TTL to clean up the history).
+We created a new Helm chart dbt_geoproject_chart to manage this. The core of this chart is dbt-job.yaml. It spins up a pod, runs the dbt command, and then shuts down (with a time to live, or TTL, to clean up the history).
 
 Notice how we map the Kubernetes Secrets (created by our Postgres chart) directly to the environment variables our Dockerfile expects:
 
@@ -444,11 +451,11 @@ By removing this, we allow the profiles.yml (generated in our Dockerfile) to dic
 
 ### 4. Running our dbt pipeline
 
-Once we have all the configuration ready, we need only to run our kubernetes job in our cluster. To do so, we need to again build the Docker image and push it to the docker repository as we did in Part 2. and run the helm install command. 
+Once we have all the configuration ready, we only need to run our Kubernetes Job in our cluster. To do so, we need to build the Docker image again, push it to the Docker repository as we did in Part 2, and run the helm install command. 
 
-However, in this case there is an extra step, we rely on kubernetes secrets to set the postgres database credentials, therefore I share the command, or you can also create a secrets.yaml file with the correct configuration.
+However, in this case there is an extra step: we rely on Kubernetes Secrets to set the Postgres database credentials. Therefore, I share the command, or you can also create a secrets.yaml file with the correct configuration.
 
-to get the password assigned in your cluster you can run the following command
+To get the password assigned in your cluster, you can run the following command
 
 ```bash
 kubectl get secret postgres-db-secret -o yaml
@@ -470,18 +477,18 @@ metadata:
   uid: f5f85cdf-9c48-454a-b235-4a3697f073bb
 type: Opaque
 ```
-Then transfrom the PG_PASSWORD value from base64 to plain text and run the following command to setup your kubernetes secrets and set up you dbt job correctly.
+Then transform the PG_PASSWORD value from base64 to plain text and run the following command to set up your Kubernetes Secrets and your dbt Job correctly.
 
 ```bash
 kubectl create secret generic postgres-db-secret --from-literal=PG_USER=geoproject_user --from-literal=PG_PASSWORD=<YOUR-PASSWORD-PLAIN-TEXT> --from-literal=PG_DBNAME=geoproject_db
 ```
 
-Then you can run your helm job, by running the helm command
+Then you can run your Helm job by running the helm command:
 ```bash
 helm install dbt-jobs-release ./dbt_geoproject_chart
 ```
 
-The output
+The output:
 ```bash
 NAME: dbt-jobs-release
 LAST DEPLOYED: Fri Nov 28 21:20:58 2025
@@ -502,7 +509,7 @@ NAME                                                        STATUS     COMPLETIO
 dbt-jobs-release-dbt-geospatial-jobs-dbt-manual-run-vfxgt   Complete   1/1           10s        12s
 ```
 
-The final test is to check the database, if you get a new table named `int_building_enrichment` with the data from `building_footprints`, but with the data from the bounding box, you were able to run a transformation job offline, that improve your extracted data with some added values that make it more suitable for end users.
+The final test is to check the database. If you get a new table named `int_building_enrichment` with the data from `building_footprints`, plus the data from the bounding box, you were able to run a transformation job offline that improves your extracted data with some added values that make it more suitable for end users.
 
 ```
 | id | confidence | area_meters | geom | bbox_geom | bbox_xmin | bbox_ymin | bbox_xmax | bbox_ymax |
@@ -519,10 +526,10 @@ However, a software platform is never truly "finished." The foundation you have 
 
 ### References
 
-- Want to see the previous Blog [Part 2: The Infrastructure – Dockerizing GDAL and Deploying with Helm](/blog/geospatial_data_engineering/page_2/)
-- or go to the main blog: [Building a Cloud-Native Geospatial Platform: From Localhost to Kubernetes](/blog/geospatial_data_engineering/main_page/)
+- Want to see the previous post? Read [Part 2: The Infrastructure – Dockerizing GDAL and Deploying with Helm](/blog/geospatial_data_engineering/page_2/)
+- Or go to the main blog: [Building a Cloud-Native Geospatial Platform: From Localhost to Kubernetes](/blog/geospatial_data_engineering/main_page/)
 
 
 All code and documented commits for the application:
 - [Geotechblogs geoproject official repo](https://github.com/geotechblogs/geospatial_project)
-- [Geotechblogs dtb_configuration official repo](https://github.com/geotechblogs/dbt_geoproject)
+- [Geotechblogs dbt_configuration official repo](https://github.com/geotechblogs/dbt_geoproject)

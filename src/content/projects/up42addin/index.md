@@ -1,6 +1,7 @@
 ---
-title: "Sole Developer Commercial ArcGIS Pro Add-in for UP42"
+title: "Sole Developer: A Commercial ArcGIS Pro Add-in for UP42"
 date: 2022-11-01
+summary: "The UP42 ArcGIS Pro Add-in, designed, built and shipped by one developer: search, order and load satellite imagery inside ArcGIS Pro."
 image: ./card.jpg # link preview: a screenshot of the map below
 imageAlt: "Map of Berlin with an area of interest and satellite scene footprints"
 link: https://docs.up42.com/help/arcgis-addin

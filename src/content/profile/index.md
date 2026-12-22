@@ -2,7 +2,7 @@
 name: Andres Hernandez
 fullName: Andres Hernandez-Camacho
 pronouns: he/him
-role: Senior Data Scientist
+role: Geospatial Data Engineer and Data Scientist
 # One sentence under your name on the home page
 tagline: 13+ years of experience bridging the gap between advanced research and production-scale engineering.
 avatar: ./avatar.png
@@ -156,8 +156,8 @@ education:
 
 ---
 
-Andres Hernandez-Camacho is a senior Data Scientist with 13+ years of experience bridging the gap between advanced research and production-scale engineering. His PhD in Geoinformatics led to high-impact publications with 181+ citations in JAMA Network Open and PLOS ONE. His research has been recognized by the World Health
+Andres Hernandez-Camacho is a geospatial data engineer and senior data scientist with 13+ years of experience bridging the gap between advanced research and production-scale engineering. His PhD in Geoinformatics led to publications in JAMA Network Open and PLOS ONE with 181+ citations. His research has been recognized by the World Health
 Organization (WHO) and featured in U.S. News & World Report.
 
 Andres is also a "full-stack" scientist-engineer who designs complex spatiotemporal ML models and deploys them as
-scalable, cloud-native services (GCP, Kubernetes, Docker). Proven leader in healthtech in developing settings and product owner who managed government-level stakeholders and launched a national health-tech application to 20,000+ users in 3 months.
+scalable, cloud-native services (GCP, Kubernetes, Docker). He is a proven leader in health tech in developing settings: as a product owner he managed government-level stakeholders and launched a national health-tech application to 20,000+ users in 3 months.

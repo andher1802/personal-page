@@ -1,6 +1,7 @@
 ---
-title: "Spatiotemporal modeling of Substance Abuse Disorders"
+title: "Spatiotemporal Modeling of Substance Abuse Disorders in the United States"
 date: 2021-06-01
+summary: "A national assessment of U.S. substance use disorder deaths from over a decade of CDC data, mapping hotspots and who is most at risk. Published in PLOS ONE."
 image: ./card.jpg # link preview: a screenshot of the map below
 imageAlt: "Map of the United States with hotspot states raised by relative risk"
 link: https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0251502

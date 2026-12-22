@@ -1,21 +1,26 @@
 ---
-title: "📈 Building a Self-Served Geospatial ETL Pipeline Part 1 (PostGIS, Docker & Alembic)"
+title: "📈 Building a Self-Served Geospatial ETL Pipeline, Part 1: PostGIS, Docker & Alembic"
 date: 2025-11-07
 series: self-served-geospatial-app
 part: 1
-image: ./featured.png
-imageAlt: ""
+cover: pipeline
+summary: "Build a containerized geospatial ETL pipeline with PostGIS, Docker Compose and Alembic that migrates the schema and loads data with one command."
+takeaways:
+  - "Run PostGIS and an ETL service together with Docker Compose on a shared network"
+  - "Version database schema changes with Alembic migrations instead of editing the database by hand"
+  - "Load latitude and longitude points from a CSV into PostGIS with GeoPandas and SQLAlchemy"
+  - "Use depends_on and a healthcheck to order the migration and data load after the database"
 tags:
   - "PostGIS"
   - "Docker"
-  - "Docker-compose"
+  - "Docker Compose"
   - "Alembic"
   - "Geospatial"
 ---
 
-### The Challenge: Beyond a Simple Script
+## The Challenge: Beyond a Simple Script
 
-Loading a CSV file into a database might sound simple. But what happens when you need to handle complex spatial data types, manage database schema changes gracefully, and deploy the entire process reliably in a portable, OS-independent package? This is where a simple task becomes a complex engineering challenge.
+Loading a CSV (comma-separated values) file into a database might sound simple. But what happens when you need to handle complex spatial data types, manage database schema changes gracefully, and deploy the entire process reliably in a portable, operating system (OS)-independent package? This is where a simple task becomes a complex engineering challenge. This post is for developers and data scientists who work with geospatial data and want to build a containerized ETL (Extract, Transform, Load) service with PostGIS, Docker, and Alembic.
 
 Modern geospatial data science demands more than just one-off scripts. We need automated, scalable, and deployable solutions. In this two-part series, I'll walk you through building a complete, self-served geospatial application from scratch.
 
@@ -23,14 +28,14 @@ This first post focuses on the foundation: creating a robust, multi-container ET
 
 By the end of this post, you will have a fully containerized service that, with a single command, builds a database, applies all schema migrations, and loads spatial data.
 
-### The Vision: A Multi-Container Geospatial App
-Our goal is to build an application that not only performs an ETL (Extract, Transform, Load) process but is also scalable, manageable, and ready for production.
+## The Vision: A Multi-Container Geospatial App
+Our goal is to build an application that not only performs an ETL process but is also scalable, manageable, and ready for production.
 
 Here’s the design:
 
 The ETL Service: I chose a Python script using SQLAlchemy to load data into a PostGIS database. The real power move here is adding Alembic, a database migration tool. It allows us to manage changes to our database schema in a controlled, versioned, and repeatable way.
 
-The REST API Server: The end goal (which we'll tackle in Part 2) is to implement a FastAPI server. I chose it because of its gentle learning curve and robust, high-performance nature, making it perfect for exposing our data in a RESTful manner.
+The REST API (application programming interface) Server: The end goal (which we'll tackle in Part 2) is to implement a FastAPI server. I chose it because of its gentle learning curve and robust, high-performance nature, making it perfect for exposing our data in a RESTful (Representational State Transfer) manner.
 
 Continuous Integration (CI): The entire system is designed with CI in mind. We will configure a workflow (in CircleCI) to run pytest on every push, ensuring code quality. Ideally, this includes protecting the main branch so merges are only allowed via pull requests that pass all tests.
 
@@ -52,10 +57,10 @@ poetry init # Follow the steps in the interactive cmd window
 mkdir etl_app server_app
 ```
 
-### Implementation: The Database Foundation
+## Implementation: The Database Foundation
 Let's dive into the build, starting with the core: the PostGIS database container.
 
-We'll use docker-compose.yml to define our services. The first service is the database itself, using the official postgis/postgis image. This image gives us a Postgres database fully optimized for GIS operations.
+We'll use docker-compose.yml to define our services. The first service is the database itself, using the official postgis/postgis image. This image gives us a Postgres database fully optimized for GIS (geographic information system) operations.
 
 ```bash
 version: '3'
@@ -83,7 +88,7 @@ docker-compose build
 docker-compose up -d
 ```
 
-### Implementation: Managing Schema with Alembic
+## Implementation: Managing Schema with Alembic
 A running database is great, but we should never make schema changes manually in a production-style app. For this, we use Alembic.
 
 First, we add our Python dependencies, including alembic, geoalchemy2 (for spatial data types), and psycopg2. We then initialize Alembic, which creates our migration environment.
@@ -177,13 +182,13 @@ def downgrade() -> None:
     pass
 ```
 
-Finally, we run alembic upgrade head. This command applies the new script, and voila! Our spatial_data table, complete with its geometry column, is created in the database. We now have a version-controlled, repeatable way to manage our database structure.
+Finally, we run alembic upgrade head. This command applies the new script, and voilà! Our spatial_data table, complete with its geometry column, is created in the database. We now have a version-controlled, repeatable way to manage our database structure.
 
 ```bash
 alembic upgrade head
 ```
 
-### Implementation: The Python ETL Script
+## Implementation: The Python ETL Script
 With a version-controlled database, we can now write the ETL script. This script is responsible for three steps:
 
 - Extract: Read data from our fakedata.csv file.
@@ -236,7 +241,7 @@ gdf.to_postgis("spatial_data", db_engine, if_exists="append", index=False)
 db_engine.dispose()
 ```
 
-During this process, I hit a common snag: my initial schema used a UUID for the ID, but my fake data used a simple integer. This is a perfect use case for Alembic! Instead of manually altering the database, I simply changed the model in my Python code,
+During this process, I hit a common snag: my initial schema used a UUID (universally unique identifier) for the ID, but my fake data used a simple integer. This is a perfect use case for Alembic! Instead of manually altering the database, I simply changed the model in my Python code,
 
 ``` python
 # remove this line 
@@ -286,11 +291,11 @@ def downgrade() -> None:
 python app.py
 ```
 
-The database schema was updated instantly, with no manual SQL required.
+The database schema was updated instantly, with no manual SQL (Structured Query Language) required.
 
 After running the main app.py script, our fake data was successfully loaded into the PostGIS database.
 
-### Tying It All Together: The Multi-Container App
+## Tying It All Together: The Multi-Container App
 We've tested each piece locally, but the real goal is automation. The final step for Part 1 is to make this entire process—database creation, migration, and data loading—run from a single docker-compose up command.
 
 This requires a few powerful additions to our docker-compose.yml:
@@ -365,7 +370,7 @@ The "One-Two Punch": The command for our alembic service is a simple shell comma
 
 This orchestration is important to avoid non-deterministic behavior.
 
-To visualize how the database and alembic services interact, here's a diagram of the complete workflow that's orchestrated by our docker-compose.yml file
+To visualize how the database and alembic services interact, here's a diagram of the complete workflow that's orchestrated by our docker-compose.yml file:
 
 ```mermaid
 graph TD
@@ -442,24 +447,24 @@ docker-compose build
 docker-compose up -d
 ```
 
-### Part 1 Complete: A Solid Foundation
+## Part 1 Complete: A Solid Foundation
 And with that, we have a solid, deployable foundation. By simply running docker-compose build and docker-compose up, anyone can launch a fully configured PostGIS database, have the schema automatically migrated to the latest version, and load it with data. This is the power of a container-based, self-served application.
 
 We've built a powerful ETL, but the data is still locked in the database. In Part 2, we'll complete the vision: we will build a high-performance FastAPI server to expose this data via a REST API and implement a full CI pipeline with CircleCI to automate testing and integration.
 
 This project is part of my work exploring robust, developer-friendly spatial data systems. I hope this guide is useful. Your feedback is invaluable as I navigate through these exciting topics!
 
-### References
+## References
 
 All code and documented commits for the application:
 [Geotechblogs official repo](https://github.com/geotechblogs/spatial_etl_app)
 
-#### GitHub Configuration
+### GitHub Configuration
 
-1. [Generate new ssh-keys in Mac](https://docs.github.com/en/authentication/connecting-to-github-with-ssh/generating-a-new-ssh-key-and-adding-it-to-the-ssh-agent)
+1. [Generate new SSH (Secure Shell) keys on a Mac](https://docs.github.com/en/authentication/connecting-to-github-with-ssh/generating-a-new-ssh-key-and-adding-it-to-the-ssh-agent)
 2. [Add SSH keys to your GitHub account](https://docs.github.com/en/authentication/connecting-to-github-with-ssh/adding-a-new-ssh-key-to-your-github-account)
 3. [Managing multiple GitHub accounts on your Mac](https://www.haccks.com/posts/github-multi-ssh-key/)
 
-##### Alembic
+### Alembic
 
 1. [Alembic tutorial](https://alembic.sqlalchemy.org/en/latest/tutorial.html)

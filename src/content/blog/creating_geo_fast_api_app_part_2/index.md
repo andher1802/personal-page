@@ -1,26 +1,31 @@
 ---
-title: "📈 Building a Self-Served Geospatial App Part 2 (FastAPI, Pytest & CI/CD)"
+title: "📈 Building a Self-Served Geospatial App, Part 2: FastAPI, Pytest & CI/CD"
 date: 2025-11-08
 series: self-served-geospatial-app
 part: 2
-image: ./featured.jpg
-imageAlt: ""
+cover: graph
+summary: "Serve PostGIS data through a FastAPI REST API, test it with Pytest, and run the stack with Docker Compose and a CircleCI pipeline."
+takeaways:
+  - "Serve PostGIS geometries as GeoJSON from FastAPI using SQLAlchemy and Shapely"
+  - "Organize a FastAPI app into routes, services, database configuration and models"
+  - "Test the service layer with Pytest against a populated PostGIS database"
+  - "Configure CircleCI to start PostGIS, run the ETL and then run the Pytest suite"
 tags:
   - "FastAPI"
   - "CircleCI"
-  - "Docker-compose"
+  - "Docker Compose"
   - "Geospatial"
 ---
 
-In [Part 1](/blog/creating_geo_fast_api_app_part_1/), we built a solid foundation: a robust, containerized ETL pipeline using Docker, PostGIS, and Alembic. We successfully transformed spatial data from a CSV file and loaded it into a database, all managed with a single docker-compose command.
+In [Part 1](/blog/creating_geo_fast_api_app_part_1/), we built a solid foundation: a robust, containerized ETL (Extract, Transform, Load) pipeline using Docker, PostGIS, and Alembic. We successfully transformed spatial data from a CSV (comma-separated values) file and loaded it into a database, all managed with a single docker-compose command. This second post is for developers who want to serve that geospatial data through a tested, containerized API.
 
 But data isn't useful until you can access it.
 
 In this second and final part, we'll build the rest of the application. We will:
 
-1. Build a high-performance API with FastAPI to serve our geospatial data to the world.
+1. Build a high-performance API (application programming interface) with FastAPI to serve our geospatial data to the world.
 2. Write automated tests with Pytest to ensure our API is reliable and correct.
-3. Create a professional CI/CD pipeline with CircleCI to automatically build, test, and validate our entire application on every code change.
+3. Create a professional continuous integration and continuous delivery (CI/CD) pipeline with CircleCI to automatically build, test, and validate our entire application on every code change.
 
 ``` mermaid
 graph TD
@@ -83,14 +88,14 @@ This diagram illustrates the complete architecture we're building.
 This setup ensures a clean separation of concerns, from data ingestion to final delivery, all wrapped in a robust, automated environment.
 
 
-When we're done, we will have a complete, production-ready, and fully-automated system. Let's get started.
+When we're done, we will have a complete, production-ready, and fully automated system. Let's get started.
 
-### The FastAPI REST API
+## The FastAPI REST API
 Building a robust API server with FastAPI could be its own series. However, our goal here is broader: we want to explore testing, CI practices, and multi-container deployment. Therefore, we'll focus on the most relevant components for this application, leaving a deep dive into FastAPI for another time.
 
 For simplicity, our API server will only feature two endpoints for reading data. We'll skip write, update, and delete operations for now.
 
-#### Configuring the Application and Initial Routes
+### Configuring the Application and Initial Routes
 First, let's create a dedicated folder for our server at the root of our project and initialize a new FastAPI application.
 ``` bash
 mkdir server_app # From the root folder of the project
@@ -187,16 +192,16 @@ from routes.spatial_endpoints import locations_router
 app.include_router(locations_router)
 ```
 
-After these changes, your app should reload. You can now access the `/locations` endpoint in your browser and see the dummy JSON response.
+After these changes, your app should reload. You can now access the `/locations` endpoint in your browser and see the dummy JSON (JavaScript Object Notation) response.
 
-### Configuring the Services for the API Server
-Our app is running, but the routes are just returning static data. Let's create a "service" layer to handle the logic of connecting and extracting data from the database. This involves three steps:
+## Configuring the Services for the API Server
+Our app is running, but the routes are just returning static data. Let's create a "service" layer to handle the logic of connecting to the database and extracting data from it. This involves three steps:
 
 1. Adding services to the routes.
 2. Configuring the database connection.
 3. Defining the data models.
 
-#### Adding Services to Routes
+### Adding Services to Routes
 We'll create a new `services` module to separate our business logic from the routing.
 ```bash
 mkdir services # From the server_app folder
@@ -263,7 +268,7 @@ def get_locations_by_orgid(
 
 The browser response should be identical, but our code is now better structured for the next step.
 
-#### Configuring the Database Connection
+### Configuring the Database Connection
 It's time to connect our services to the database. We'll create a config module to handle the database connection settings.
 
 ```bash
@@ -285,7 +290,7 @@ session = sessionmaker(bind=engine)
 Base = declarative_base()
 ```
 
-#### Defining Models
+### Defining Models
 To read from our database with SQLAlchemy, we need to define a model that maps to our spatial_data table. We'll create a models folder for this.
 
 ```bash
@@ -391,7 +396,7 @@ A few key points about this update:
 
 After this, your endpoints should return live data from the database.
 
-### Adding Testing to the API Server
+## Adding Testing to the API Server
 Software testing is a critical field. While we won't cover every testing technique, we'll set up basic unit tests and integrate them into a CI environment.
 
 Let's create a tests folder in our `server_app` directory.
@@ -443,7 +448,7 @@ def test_json_serializable_get_byorgid_bad_request() -> None:
 
 With these tests in place, you can run them locally to validate your service logic.
 
-### Dockerizing the API
+## Dockerizing the API
 Our application runs locally, but our goal is a multi-container setup. We need to create a Dockerfile for our server_app and update our docker-compose.yml.
 
 ```Dockerfile
@@ -508,7 +513,7 @@ docker-compose up -d
 
 Your API should now be running from within its container and accessible on localhost:3200.
 
-### CI through GIT and CircleCI
+## CI through Git and CircleCI
 The final step is setting up a Continuous Integration (CI) pipeline. We'll use CircleCI, configured via a `.circleci/config.yml` file.
 
 ```yml
@@ -565,18 +570,18 @@ workflows:
 
 This configuration file tells CircleCI to spin up both a Python environment and a PostGIS database. It installs all dependencies, runs the ETL to populate the database, and then runs our pytest suite. This ensures that any new changes don't break existing features before they're merged.
 
-### Conclusion
-We have successfully built a multi-container application that reads data from a file, transforms and stores it in a geospatial database, and exposes it via a REST API server. This entire stack is deployable with two commands and independent of the host OS.
+## Conclusion
+We have successfully built a multi-container application that reads data from a file, transforms and stores it in a geospatial database, and exposes it via a REST (Representational State Transfer) API server. This entire stack is deployable with two commands and independent of the host operating system (OS).
 
 This series illustrates the basics of using Alembic, FastAPI, Docker, Docker Compose, and CircleCI to build a robust application. While this isn't a complete real-world example, it provides a solid foundation.
 
 To understand the step-by-step changes, I recommend following the commit history in the public GitHub repo. I hope this two-part series was informative and useful for your own projects!
 
-### References
+## References
 
 All code and documented commits for the application:
 [Geotechblogs official repo](https://github.com/geotechblogs/spatial_etl_app)
 
-#### FastAPI
+### FastAPI
 
 1. [FastAPI First Steps](https://fastapi.tiangolo.com/tutorial/first-steps/)

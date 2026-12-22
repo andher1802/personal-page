@@ -1,6 +1,7 @@
 ---
-title: "Lead Analyst Mapping India's National Diabetes Epidemic (800k+ People)"
+title: "Lead Analyst: Mapping India's National Diabetes Epidemic (800k+ People)"
 date: 2020-06-01
+summary: "Spatial analysis of diabetes in 803,164 people across India that identified four major hotspots. Published in JAMA Network Open."
 image: ./card.jpg # link preview: a screenshot of the map below
 imageAlt: "Map of India with the four diabetes hotspots drawn as columns"
 link: https://jamanetwork.com/journals/jamanetworkopen/fullarticle/2765281

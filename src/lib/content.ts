@@ -17,8 +17,11 @@ export async function getProfile() {
   return profile;
 }
 
-export const titleOf = (p: Page) =>
-  site.hideTitleEmoji ? p.data.title.replace(/^[\p{Extended_Pictographic}\uFE0F\s]+/u, '') : p.data.title;
+/** A title or heading without the emoji in front of it (see `hideTitleEmoji` in site.config.ts). */
+export const plainTitle = (text: string) =>
+  site.hideTitleEmoji ? text.replace(/^[\p{Extended_Pictographic}\uFE0F\s]+/u, '') : text;
+export const titleOf = (p: Page) => plainTitle(p.data.title);
+export const wordCount = (p: Page) => (p.body ?? '').split(/\s+/).filter(Boolean).length;
 
 /** The summary from the front matter, or else the first paragraph as plain text. */
 export function excerpt(p: Page, max = 190) {

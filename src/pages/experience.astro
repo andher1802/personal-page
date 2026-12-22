@@ -5,7 +5,7 @@ import Timeline from '../components/Timeline.astro';
 import { getProfile } from '../lib/content';
 const { data: me } = await getProfile();
 ---
-<Base title="Experience" description={`Work experience, education, skills, awards and languages of ${me.fullName}, ${me.role}.`}>
+<Base title="Experience" kind="AboutPage" description={`Work experience, education, skills, awards and languages of ${me.fullName}, ${me.role.toLowerCase()}.`}>
   <header class="band page-head">
     <div>
       <h1>Experience</h1>

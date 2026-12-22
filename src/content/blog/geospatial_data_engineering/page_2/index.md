@@ -1,9 +1,16 @@
 ---
-title: "Part 2: Leaving localhost behind"
+title: "Part 2: Leaving Localhost Behind with CI/CD, Helm and Kubernetes"
+summary: "Take a geospatial app from localhost to Kubernetes with CircleCI tests on a real PostgreSQL database and a Helm chart that runs migrations."
+takeaways:
+  - "Run integration tests in CircleCI against a live PostgreSQL service, waiting until it is ready."
+  - "Use a Helm chart to bundle the API with PostGIS and share credentials from values.yaml."
+  - "Use an init container to wait for the database and run Alembic migrations before the app starts."
+  - "Deploy the same Helm chart to Minikube and to Google Kubernetes Engine."
 date: 2025-11-28
 listed: false
 series: cloud-native-geospatial
 part: 2
+cover: cluster
 tags:
   - "Helm"
   - "Kubernetes"
@@ -13,14 +20,14 @@ tags:
 ---
 
 ## From Code to Cluster: CI/CD and Helm for Geospatial Apps
-We have built our geospatial application, defined our models, and written our tests. Now, we face the final hurdle: getting it into production reliably. In this post, we are bridging the gap between "*it works on my machine*" and "*it runs in the cloud.*"
+We have built our geospatial application, defined our models, and written our tests. Now, we face the final hurdle: getting it into production reliably. In this post, written for developers who want to deploy a geospatial application, we are bridging the gap between "*it works on my machine*" and "*it runs in the cloud.*"
 
-In this post, we are focusing purely on Devops elements. We will focus on two major upgrades: setting up a robust CI/CD pipeline with CircleCI that tests against a real database, and creating a Helm chart with smart initialization logic to handle database migrations automatically upon deployment.
+In this post, we are focusing purely on DevOps elements. We will focus on two major upgrades: setting up a robust Continuous Integration and Continuous Delivery (CI/CD) pipeline with CircleCI that tests against a real database, and creating a Helm chart with smart initialization logic to handle database migrations automatically upon deployment.
 
 ### 1. Real Database Testing in CI/CD
 Mocking is great for unit tests, but for integration tests, nothing beats the real thing. We have updated our CircleCI configuration to spin up a live PostgreSQL service alongside our application builder.
 
-The PostgreSQL Service
+#### The PostgreSQL Service
 
 In [.circleci/config.yml](https://github.com/geotechblogs/geospatial_project/blob/26dfd91fc8cac0501f1d14a214b6ba1efad958bd/.circleci/config.yml), we added a PostgreSQL image to the docker executor. This ensures that when our tests run, they have a real database to talk to.
 
@@ -54,7 +61,7 @@ Databases take time to boot. If your tests start immediately, they will fail. We
 Once the database is responsive, we run our full test suite using pytest.
 
 ### 2. Dynamic Deployments with Helm
-Deploying to Kubernetes requires more than just a Docker image. We need to manage configurations, secrets, and initialization orders. We have reorganized our charts into [geoproject-charts](https://github.com/geotechblogs/geospatial_project/tree/26dfd91fc8cac0501f1d14a214b6ba1efad958bd/geoproject-charts) and added a sophisticated Init Container pattern. But first for the newcomers to Helm world, let me introduce Helm and why it is useful on our setup.
+Deploying to Kubernetes requires more than just a Docker image. We need to manage configurations, secrets, and initialization orders. We have reorganized our charts into [geoproject-charts](https://github.com/geotechblogs/geospatial_project/tree/26dfd91fc8cac0501f1d14a214b6ba1efad958bd/geoproject-charts) and added a sophisticated Init Container pattern. But first, for newcomers to the Helm world, let me introduce Helm and why it is useful in our setup.
 
 #### What is Helm and Why Do We Need It?
 
@@ -63,11 +70,11 @@ Managing Kubernetes manifests manually is often called "*YAML hell.*" You end up
 #### Why we chose Helm for GeoProject:
 - Dependency Management: Our application isn't just a Python script; it depends strictly on a PostGIS database. Helm allows us to bundle these two together. When we run helm install, it spins up both our API and the correct version of the database automatically.
 - Templating for Migrations: We need to pass the same database credentials to both our main application and our migration Init Container. Helm's templating engine lets us define these credentials once in [values.yaml](https://github.com/geotechblogs/geospatial_project/blob/26dfd91fc8cac0501f1d14a214b6ba1efad958bd/geoproject-charts/values.yaml) and inject them into multiple places in our manifests, eliminating the risk of typos or mismatched passwords.
-- Portability: By using Helm, we ensure that the exact same code runs on our laptop (Minikube) and in the cloud (GKE). We simply swap the `values.yaml` file to change settings like NodePort to LoadBalancer without touching the core logic.
+- Portability: By using Helm, we ensure that the exact same code runs on our laptop (Minikube) and in the cloud (Google Kubernetes Engine, or GKE). We simply swap the `values.yaml` file to change settings like NodePort to LoadBalancer without touching the core logic.
 
 Check the [Helm Quickstart Guide](http://helm.sh/docs/intro/quickstart/) if you are interested in Helm. 
 
-Now that we know why did we choose Helm, lets start our setup. 
+Now that we know why we chose Helm, let's start our setup. 
 
 #### The Init Container Pattern
 
@@ -97,15 +104,15 @@ Runs Migrations: It executes alembic upgrade head to apply schema changes automa
 
 
 > [!INFO] Kubernetes Helm configuration
-> Kubernetes configuration with Helm consists of mainly Charts.yaml, Values.yaml, and templates. 
-> However there are other files needed, that we don't cover here.
-> Please check carefully the Github Repo [geoproject-charts](https://github.com/geotechblogs/geospatial_project/tree/26dfd91fc8cac0501f1d14a214b6ba1efad958bd/geoproject-charts) for all the info needed to deploy the app.
+> Kubernetes configuration with Helm consists mainly of Charts.yaml, Values.yaml, and templates. 
+> However, there are other files needed that we don't cover here.
+> Please carefully check the GitHub repo [geoproject-charts](https://github.com/geotechblogs/geospatial_project/tree/26dfd91fc8cac0501f1d14a214b6ba1efad958bd/geoproject-charts) for all the info needed to deploy the app.
 
 
 ### 3. Dynamic Configuration for Alembic
 Hardcoding database URLs in alembic.ini is a security risk and a deployment nightmare. We cleaned this up by making Alembic configuration dynamic.
 
-First, we commented out the static `sqlalchemy.url` in [geoproject/alembic/alembic.ini](https://github.com/geotechblogs/geospatial_project/blob/26dfd91fc8cac0501f1d14a214b6ba1efad958bd/geoproject/alembic/alembic.ini). Then, we updated [geoproject/alembic/env.py](https://github.com/geotechblogs/geospatial_project/blob/26dfd91fc8cac0501f1d14a214b6ba1efad958bd/geoproject/alembic/env.py) to pull the connection string directly from our application's `get_settings()` function
+First, we commented out the static `sqlalchemy.url` in [geoproject/alembic/alembic.ini](https://github.com/geotechblogs/geospatial_project/blob/26dfd91fc8cac0501f1d14a214b6ba1efad958bd/geoproject/alembic/alembic.ini). Then, we updated [geoproject/alembic/env.py](https://github.com/geotechblogs/geospatial_project/blob/26dfd91fc8cac0501f1d14a214b6ba1efad958bd/geoproject/alembic/env.py) to pull the connection string directly from our application's `get_settings()` function.
 
 ```python
 # geoproject/alembic/env.py
@@ -126,7 +133,7 @@ def run_migrations_online() -> None:
 This allows us to control the database connection entirely via environment variables in [geoproject/core/config.py](https://github.com/geotechblogs/geospatial_project/blob/26dfd91fc8cac0501f1d14a214b6ba1efad958bd/geoproject/core/config.py), making the app cloud-native and 12-factor compliant.
 
 ### 4. Checking our cluster ran the app effectively
-After your helm configuration is ready we can test it by running the following commands sequentially. Make sure you have set an account in docker hub and it is correctly configured. Kubernetes deployments are made directly from images stored in docker repositories (e.g. dockerhub, GKE, etc.)
+After your Helm configuration is ready, we can test it by running the following commands sequentially. Make sure you have set up an account on Docker Hub and that it is correctly configured. Kubernetes deployments are made directly from images stored in Docker repositories (e.g. Docker Hub, GKE, etc.).
 
 ```bash
 docker build -t <YOUR-ACCOUNT-ID>/geoproject:latest . # building your docker image with the correct tag.
@@ -134,7 +141,7 @@ docker push <YOUR-ACCOUNT-ID>/geoproject:latest # pushing your image to the corr
 helm install geoproject-chart . -f values.yaml  # helm command install application from the geoproject-charts folder
 ```
 
-If there is no errors, you can check the pods by running
+If there are no errors, you can check the pods by running:
 
 ```bash
 kubectl get pods
@@ -146,12 +153,12 @@ NAME                                   READY   STATUS    RESTARTS   AGE
 geoproject-chart-app-6746479dc-6pbdt   1/1     Running   0          2d6h
 geoproject-chart-postgresql-0          1/1     Running   0          2d6h
 ```
-Then check you app by running:
+Then check your app by running:
 ```bash
 minikube service geoproject-chart-app-service --url 
 ```
 
-And test it with postman or similar (same as we did in Part 1) but with the port defined by the output of the previous command.
+And test it with Postman or similar (same as we did in Part 1) but with the port defined by the output of the previous command.
 
 ### 5. Going Global: Deploying to Google Cloud Platform
 
@@ -159,7 +166,9 @@ Running helm install on Minikube is satisfying, but the real power of Kubernetes
 
 Here is how you can take what we just built and deploy it to a Google Kubernetes Engine (GKE) cluster in three steps:
 
-1. Point kubectl to the Cloud First, we need to tell our local kubectl tool to stop talking to Minikube and start talking to GKE. We do this by fetching the cluster credentials:
+#### 1. Point kubectl to the Cloud
+
+First, we need to tell our local kubectl tool to stop talking to Minikube and start talking to GKE. We do this by fetching the cluster credentials:
 
 ```bash
 gcloud container clusters get-credentials <YOUR_CLUSTER_NAME> \
@@ -167,14 +176,18 @@ gcloud container clusters get-credentials <YOUR_CLUSTER_NAME> \
     --project <YOUR_PROJECT_ID>
 ```
 
-2. Verify the Context Ensure you are connected to the right place. You should see a GKE URI instead of "minikube".
+#### 2. Verify the Context
+
+Ensure you are connected to the right place. You should see a GKE URI instead of "minikube".
 
 ```bash
 kubectl config current-context
 # Output should look like: gke_project-id_region_cluster-name
 ```
 
-3. Deploy Run the exact same Helm command you used locally. The chart will handle the rest—creating the Services, Deployments, and spinning up the Init Containers to migrate the database in the cloud.
+#### 3. Deploy
+
+Run the exact same Helm command you used locally. The chart will handle the rest—creating the Services, Deployments, and spinning up the Init Containers to migrate the database in the cloud.
 
 ```bash
 helm upgrade --install geoproject ./geoproject-charts \
@@ -189,7 +202,7 @@ We have now successfully crossed the chasm between "*it works on my machine*" an
 Your application is now cloud-native, portable, and resilient. But an empty application—no matter how well-architected—is boring. We have the infrastructure; now we need the data. In Part 3, we will turn this API into a data powerhouse, implementing a serverless ingestion pipeline with DuckDB and automating complex geospatial analytics with dbt. Let's add the data engineering component.
 
 ***********************************
-If you want to check the previous Blog [Part 1: The Foundation – Building a Production-Ready API](/blog/geospatial_data_engineering/page_1/) or continue with [Part 3: The Pipeline – Serverless ETL with DuckDB and dbt](/blog/geospatial_data_engineering/page_3/)
+You can go back to the previous post, [Part 1: The Foundation – Building a Production-Ready API](/blog/geospatial_data_engineering/page_1/), or continue with [Part 3: The Pipeline – Serverless ETL with DuckDB and dbt](/blog/geospatial_data_engineering/page_3/).
 
 ### References
 

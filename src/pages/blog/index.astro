@@ -3,7 +3,7 @@ import Base from '../../layouts/Base.astro';
 import PostList from '../../components/PostList.astro';
 import { listedPosts } from '../../lib/content';
 ---
-<Base title="Blogs" kind="CollectionPage" description="Tutorials on geospatial data engineering with FastAPI, PostGIS, DuckDB, dbt and Kubernetes, and on statistics with R.">
-  <header class="band page-head"><div><h1>Blogs</h1><p>Tutorials on geospatial data engineering, cloud-native Python and statistics.</p></div></header>
+<Base title="Writing" kind="CollectionPage" description="Tutorials on geospatial data engineering with FastAPI, PostGIS, DuckDB, dbt and Kubernetes, and on statistics with R.">
+  <header class="band page-head"><div><h1>Writing</h1><p>Tutorials on geospatial data engineering, cloud-native Python and statistics.</p></div></header>
   <div class="band"><PostList posts={await listedPosts()} /></div>
 </Base>

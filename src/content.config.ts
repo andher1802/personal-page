@@ -43,6 +43,11 @@ const projects = defineCollection({
       image: image().optional(),
       imageAlt: z.string().default(''),
       link: z.url().optional(),
+      // The fact rows on project cards and pages. Leave out what does not apply.
+      role: z.string().optional(), // "Sole developer"
+      methods: z.array(z.string()).default([]),
+      tools: z.array(z.string()).default([]),
+      outcome: z.string().optional(), // one short result
       map: projectMap.optional(), // replaces the image on the site; the image stays as the social card
       draft: z.boolean().default(false),
     }),
@@ -86,6 +91,27 @@ const entry = z.object({
 });
 export type Entry = z.infer<typeof entry>;
 
+/** A group of skills on the home and experience pages. Links may start with `/` for pages of this site. */
+const expertise = z.object({
+  title: z.string(),
+  summary: z.string(),
+  stack: z.array(z.string()),
+  evidence: z.array(link).default([]),
+});
+/** A peer-reviewed study. `project` is the folder name of the project page about it, if there is one. */
+const publication = z.object({
+  title: z.string(), // exactly as published
+  authors: z.string().optional(),
+  journal: z.string(),
+  year: z.number(),
+  date: z.coerce.date().optional(), // the day it was published, when known
+  citation: z.string().optional(), // volume and pages, as the journal cites it
+  doi: z.string().optional(),
+  url: z.url(),
+  project: z.string().optional(),
+});
+export type Publication = z.infer<typeof publication>;
+
 const profile = defineCollection({
   loader: glob({ base: './src/content/profile', pattern: 'index.md' }),
   schema: ({ image }) =>
@@ -98,9 +124,13 @@ const profile = defineCollection({
       avatar: image(),
       email: z.email(),
       cv: z.string().optional(),
+      location: z.string().optional(), // "Berlin, Germany"
+      openTo: z.string().optional(), // what you want to be contacted for; shown in the footer and to AI agents
       links: z.array(link),
-      interests: z.array(z.string()),
-      skills: z.array(z.string()),
+      domains: z.array(z.string()), // the fields you work in, most important first
+      highlights: z.array(z.object({ label: z.string(), value: z.string(), note: z.string().optional(), url: z.string().optional() })).default([]),
+      expertise: z.array(expertise),
+      publications: z.array(publication).default([]),
       languages: z.array(z.object({ name: z.string(), level: z.string() })),
       awards: z.array(
         z.object({ title: z.string(), url: z.url().optional(), awarder: z.string(), summary: z.string().default('') }),

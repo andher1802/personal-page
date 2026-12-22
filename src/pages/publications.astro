@@ -1,0 +1,19 @@
+---
+import Base from '../layouts/Base.astro';
+import Publications from '../components/Publications.astro';
+import { getProfile } from '../lib/content';
+import { scholarlyArticle } from '../lib/profile';
+const { data: me } = await getProfile();
+const intro = `Peer-reviewed studies by ${me.fullName} in spatial epidemiology, geoinformatics and biomedical informatics.`;
+const scholar = me.links.find((l) => /scholar/i.test(l.label));
+---
+<Base title="Publications" kind="CollectionPage" description={intro} markdown="/publications.md" schema={me.publications.map(scholarlyArticle)}>
+  <header class="band page-head">
+    <div>
+      <h1>Publications</h1>
+      <p>{intro}</p>
+      {scholar && <p><a class="button" href={scholar.url}>Full list on Google Scholar</a></p>}
+    </div>
+  </header>
+  <div class="band"><div><Publications /></div></div>
+</Base>

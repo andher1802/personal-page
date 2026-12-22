@@ -13,6 +13,7 @@ const { posts, level: Heading = 'h2' } = Astro.props;
       <div>
         <Heading><a href={`/blog/${p.id}/`}>{titleOf(p)}</a></Heading>
         <p>{excerpt(p)}</p>
+        {p.data.tags.length > 0 && <p class="label topics">{p.data.tags.slice(0, 4).join(' · ')}</p>}
       </div>
       {p.data.cover
         ? <Cover kind={p.data.cover} id={p.id} decorative />
@@ -29,6 +30,7 @@ const { posts, level: Heading = 'h2' } = Astro.props;
   li:hover :is(h2, h3) a { color: var(--accent); text-decoration: underline; }
   li:hover :global(.cover) { border-color: var(--map-accent); }
   p { margin: 8px 0 0; color: var(--muted); max-width: 64ch; }
+  p.topics { margin-top: 10px; }
   time { color: var(--muted); font-size: 0.9375rem; padding-top: 3px; }
   img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: var(--corners); }
   @media (max-width: 760px) {

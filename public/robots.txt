@@ -1,5 +1,6 @@
 # Everyone is welcome, search engines and AI agents alike.
-# A plain-text map of the site for AI agents: https://andreshernandez.dev/llms.txt
+# A plain-text profile and map of the site for AI agents: https://andreshernandez.dev/llms.txt
+# The profile as Markdown: https://andreshernandez.dev/index.md
 User-agent: *
 Allow: /
 

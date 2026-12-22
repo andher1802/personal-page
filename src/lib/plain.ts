@@ -1,9 +1,12 @@
 /** Plain-text copies of the site for AI agents: Markdown pages, /llms.txt and /llms-full.txt. */
 import type { CollectionEntry } from 'astro:content';
+import type { Entry, Publication } from '../content.config';
 import { site } from '../site.config';
 import { allPosts, allProjects, excerpt, getProfile, month, plainTitle, titleOf } from './content';
+import { absolute, currentJob, degree, doiUrl, publicationOf, reference, shortOrg, stack } from './profile';
 
 type Page = CollectionEntry<'blog'> | CollectionEntry<'projects'>;
+type Me = CollectionEntry<'profile'>['data'];
 
 const folder = (p: Page) => (p.collection === 'blog' ? 'blog' : 'projects');
 export const pageUrl = (p: Page) => `${site.url}/${folder(p)}/${p.id}/`;
@@ -21,6 +24,7 @@ const headingsWithoutEmoji = (body: string) => body.replace(/^(#{1,6} )(.*)$/gm,
 export async function asMarkdown(p: Page, level = 1) {
   const { data: me } = await getProfile();
   const deeper = '#'.repeat(level - 1);
+  const paper = p.collection === 'projects' ? publicationOf(me, p.id) : undefined;
   const lines = [
     `${'#'.repeat(level)} ${titleOf(p)}`,
     '',
@@ -29,6 +33,15 @@ export async function asMarkdown(p: Page, level = 1) {
     `- Author: ${me.fullName}`,
     `- Published: ${iso(p.data.date)}${p.data.updated ? `, updated ${iso(p.data.updated)}` : ''}`,
     `- Web page: ${pageUrl(p)}`,
+    ...(p.collection === 'projects'
+      ? [
+          ...(p.data.role ? [`- Role: ${p.data.role}`] : []),
+          ...(p.data.methods.length ? [`- Methods: ${p.data.methods.join(', ')}`] : []),
+          ...(p.data.tools.length ? [`- Tools: ${p.data.tools.join(', ')}`] : []),
+          ...(p.data.outcome ? [`- Outcome: ${p.data.outcome}`] : []),
+          ...(paper ? [`- Paper: ${cite(paper)}`] : []),
+        ]
+      : []),
     ...('link' in p.data && p.data.link ? [`- Source: ${p.data.link}`] : []),
     ...(p.data.tags.length ? [`- Topics: ${p.data.tags.join(', ')}`] : []),
     `- License: ${site.license.label}`,
@@ -41,38 +54,76 @@ export async function asMarkdown(p: Page, level = 1) {
   return lines.join('\n') + '\n';
 }
 
+/* ---------- the profile, as facts ---------- */
+
 const about = async () => {
   const profile = await getProfile();
-  const me = profile.data;
-  const job = me.work.find((w) => !w.end);
-  return { profile, me, job };
+  return { profile, me: profile.data };
 };
 
-/** /llms.txt: a short map of the site, in the llmstxt.org layout. */
+/** One study as a citation: authors, title, journal reference and link. */
+const cite = (p: Publication) => `${p.authors ? `${p.authors.replace(/\.$/, '')}. ` : ''}${p.title}. ${reference(p)}. ${doiUrl(p)}`;
+
+/** The profile as a list an agent can match a query against: role, domain, degree, stack, location and contact. */
+function factLines(me: Me) {
+  const job = currentJob(me);
+  const top = me.education[0];
+  return [
+    `- Role: ${me.role}`,
+    ...(job ? [`- Now: ${job.title} at ${job.org}, since ${iso(job.start).slice(0, 7)}`] : []),
+    `- Domain: ${me.domains.join(', ')}`,
+    ...(top ? [`- Education: ${degree(top)}, ${shortOrg(top.org)}${top.end ? `, ${top.end.getUTCFullYear()}` : ''}`] : []),
+    ...me.highlights.map((h) => `- ${h.label}: ${h.value}${h.note ? ` (${h.note})` : ''}`),
+    `- Stack: ${stack(me).join(', ')}`,
+    `- Languages: ${me.languages.map((l) => `${l.name} (${l.level})`).join(', ')}`,
+    ...(me.location ? [`- Location: ${me.location}`] : []),
+    ...(me.openTo ? [`- Open to: ${me.openTo}`] : []),
+    `- Contact: ${me.email}`,
+  ];
+}
+
+const entry = (e: Entry) => [`### ${e.title}, ${e.org} (${month(e.start)} to ${month(e.end)})`, '', portable(e.summary.trim()), ...(e.link ? ['', `[${e.link.label}](${e.link.url})`] : []), ''].join('\n');
+
+const expertiseLines = (me: Me) =>
+  me.expertise.flatMap((x) => [
+    `### ${x.title}`,
+    '',
+    x.summary,
+    '',
+    `- Stack: ${x.stack.join(', ')}`,
+    ...(x.evidence.length ? [`- Evidence: ${x.evidence.map((l) => `[${l.label}](${absolute(l.url)})`).join(', ')}`] : []),
+    '',
+  ]);
+
+const publicationLines = (me: Me) =>
+  me.publications.map((p) => `- ${cite(p)}${p.project ? ` ([project page](${site.url}/projects/${p.project}.md))` : ''}`);
+
+const item = (p: Page) => `- [${titleOf(p)}](${markdownUrl(p)}): ${excerpt(p, 200)}`;
+
+/** /llms.txt: who this is, then a map of the site, in the llmstxt.org layout. */
 export async function llmsIndex() {
-  const { me, job } = await about();
-  const item = (p: Page) => `- [${titleOf(p)}](${markdownUrl(p)}): ${excerpt(p, 200)}`;
+  const { me } = await about();
   return [
     `# ${me.fullName}`,
     '',
     `> ${site.description}`,
     '',
-    `${me.name} is a ${me.role.toLowerCase()}${job ? `, currently ${job.title.toLowerCase()} at ${job.org}` : ''}. ${me.tagline}`,
-    `This is his personal site. Posts and projects are also available as Markdown at the links below.`,
+    ...factLines(me),
     '',
-    '## Blog posts',
+    '## About',
     '',
-    ...(await allPosts()).map(item),
+    `- [Profile](${site.url}/index.md): Summary, expertise, selected projects and publications`,
+    `- [Experience](${site.url}/experience.md): Work history, education, skills, languages and awards`,
+    ...(me.publications.length ? [`- [Publications](${site.url}/publications.md): Peer-reviewed studies with their DOIs`] : []),
+    ...me.links.map((l) => `- [${l.label}](${l.url})`),
     '',
     '## Projects',
     '',
     ...(await allProjects()).map(item),
     '',
-    '## About',
+    '## Blog posts',
     '',
-    `- [Home](${site.url}/): Professional summary, interests and links`,
-    `- [Experience](${site.url}/experience/): Work history, education, skills, languages and awards`,
-    ...me.links.map((l) => `- [${l.label}](${l.url})`),
+    ...(await allPosts()).map(item),
     '',
     '## Optional',
     '',
@@ -82,34 +133,90 @@ export async function llmsIndex() {
   ].join('\n');
 }
 
+/** /index.md: the home page as Markdown. */
+export async function profileMarkdown() {
+  const { profile, me } = await about();
+  return [
+    `# ${me.fullName}`,
+    '',
+    `> ${site.description}`,
+    '',
+    ...factLines(me),
+    `- Web page: ${site.url}/`,
+    ...me.links.map((l) => `- ${l.label}: ${l.url}`),
+    '',
+    '## Summary',
+    '',
+    (profile.body ?? '').trim(),
+    '',
+    '## Expertise',
+    '',
+    ...expertiseLines(me),
+    '## Selected projects',
+    '',
+    ...(await allProjects()).map(item),
+    '',
+    ...(me.publications.length ? ['## Publications', '', ...publicationLines(me), ''] : []),
+    '## More',
+    '',
+    `- [Experience](${site.url}/experience.md): Work history, education, skills, languages and awards`,
+    `- [Everything in one file](${site.url}/llms-full.txt)`,
+    '',
+  ].join('\n');
+}
+
+const history = (me: Me) => [
+  '## Work',
+  '',
+  ...me.work.map(entry),
+  '## Education',
+  '',
+  ...me.education.map(entry),
+  '## Skills',
+  '',
+  ...me.expertise.map((x) => `- ${x.title}: ${x.stack.join(', ')}`),
+  '',
+  '## Languages',
+  '',
+  ...me.languages.map((l) => `- ${l.name}: ${l.level}`),
+  '',
+  '## Awards',
+  '',
+  ...me.awards.map((a) => `- ${a.title}, ${a.awarder}. ${a.summary}`),
+  '',
+];
+
+/** /experience.md: the experience page as Markdown. */
+export async function experienceMarkdown() {
+  const { me } = await about();
+  return [`# Experience of ${me.fullName}`, '', `> ${site.description}`, '', `- Web page: ${site.url}/experience/`, ...(me.cv ? [`- CV (PDF): ${site.url}${me.cv}`] : []), '', ...history(me)].join('\n');
+}
+
+/** /publications.md: the publications page as Markdown. */
+export async function publicationsMarkdown() {
+  const { me } = await about();
+  return [`# Publications of ${me.fullName}`, '', `> Peer-reviewed studies by ${me.fullName}, ${me.role.toLowerCase()}.`, '', `- Web page: ${site.url}/publications/`, '', ...publicationLines(me), ''].join('\n');
+}
+
 /** /llms-full.txt: the profile and every post and project in one Markdown file. */
 export async function llmsFull() {
   const { profile, me } = await about();
-  const entry = (e: (typeof me.work)[number]) =>
-    [`### ${e.title}, ${e.org} (${month(e.start)} to ${month(e.end)})`, '', e.summary.trim(), ''].join('\n');
   const parts = [
     `# ${me.fullName}`,
     '',
     `> ${site.description}`,
     '',
+    ...factLines(me),
     `- Web site: ${site.url}/`,
     ...me.links.map((l) => `- ${l.label}: ${l.url}`),
-    `- Interests: ${me.interests.join(', ')}`,
-    `- Skills: ${me.skills.join(', ')}`,
-    `- Languages: ${me.languages.map((l) => `${l.name} (${l.level})`).join(', ')}`,
     '',
     (profile.body ?? '').trim(),
     '',
-    '## Work',
+    '## Expertise',
     '',
-    ...me.work.map(entry),
-    '## Education',
-    '',
-    ...me.education.map(entry),
-    '## Awards',
-    '',
-    ...me.awards.map((a) => `- ${a.title}, ${a.awarder}. ${a.summary}`),
-    '',
+    ...expertiseLines(me),
+    ...history(me),
+    ...(me.publications.length ? ['## Publications', '', ...publicationLines(me), ''] : []),
     '## Blog posts',
     '',
   ];

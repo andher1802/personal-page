@@ -1,0 +1,52 @@
+---
+// Peer-reviewed studies, from `publications` in the profile. A real table, so it reads as records to people and to machines.
+import { getProfile } from '../lib/content';
+import { doiUrl, reference } from '../lib/profile';
+const { data: me } = await getProfile();
+---
+<div class="scroll">
+  <table>
+    <thead>
+      <tr><th scope="col">Year</th><th scope="col">Study</th><th scope="col">Journal</th><th scope="col">Reference</th></tr>
+    </thead>
+    <tbody>
+      {me.publications.map((p) => (
+        <tr>
+          <td class="label year"><time datetime={p.date ? p.date.toISOString().slice(0, 10) : String(p.year)}>{p.year}</time></td>
+          <th scope="row">
+            <cite>{p.title}</cite>
+            {p.authors && <span class="authors">{p.authors}</span>}
+            {p.project && <a class="more" href={`/projects/${p.project}/`}>Project page</a>}
+          </th>
+          <td>{p.journal}</td>
+          <td class="label"><a href={doiUrl(p)}>{p.doi ?? reference(p)}</a>{p.doi && <span>{reference(p)}</span>}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>
+<style>
+  .scroll { overflow-x: auto; }
+  table { width: 100%; min-width: 680px; border-collapse: collapse; }
+  th, td { text-align: left; vertical-align: top; padding: 18px 20px 18px 0; border-bottom: 1px solid var(--line); }
+  :is(th, td):last-child { padding-right: 0; }
+  thead th { padding-block: 10px; border-color: var(--map-line); font: 400 0.8125rem/1.5 var(--mono); color: var(--muted); }
+  tbody tr:last-child :is(th, td) { border-bottom: 0; }
+  tbody th { font-weight: 600; width: 48%; }
+  cite { font-style: normal; display: block; text-wrap: pretty; }
+  .authors { display: block; margin-top: 4px; font-weight: 400; font-size: 0.9375rem; color: var(--muted); }
+  .more { display: inline-block; margin-top: 4px; padding-block: 4px; font-weight: 400; font-size: 0.9375rem; }
+  .year { color: var(--heat-3); white-space: nowrap; }
+  td.label span { display: block; margin-top: 4px; }
+  td.label a { overflow-wrap: anywhere; }
+  /* On a phone each study becomes a block: year, study, journal, reference. */
+  @media (max-width: 720px) {
+    table { min-width: 0; }
+    table, tbody, tr, th, td { display: block; }
+    thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    tr { padding-block: 20px; border-bottom: 1px solid var(--line); }
+    tbody tr:last-child { border-bottom: 0; }
+    tbody :is(th, td) { width: auto; padding: 0; border: 0; }
+    tbody :is(th, td) + :is(th, td) { margin-top: 6px; }
+  }
+</style>

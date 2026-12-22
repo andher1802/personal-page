@@ -1,0 +1,33 @@
+---
+// What you do, in groups: a sentence, the stack and links to the evidence. From `expertise` in the profile.
+import { getProfile } from '../lib/content';
+interface Props { level?: 'h2' | 'h3'; evidence?: boolean }
+const { level: Heading = 'h3', evidence = true } = Astro.props;
+const { data: me } = await getProfile();
+---
+<div class="expertise">
+  {me.expertise.map((x) => (
+    <article>
+      <Heading>{x.title}</Heading>
+      <p>{x.summary}</p>
+      <ul class="plain label stack" aria-label={`${x.title}: stack`}>{x.stack.map((s) => <li>{s}</li>)}</ul>
+      {evidence && x.evidence.length > 0 && (
+        <p class="label">Evidence</p>
+        <ul class="plain proof">{x.evidence.map((l) => <li><a href={l.url}>{l.label}</a></li>)}</ul>
+      )}
+    </article>
+  ))}
+</div>
+<style>
+  .expertise { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: clamp(28px, 3.5vw, 44px); }
+  /* Each group carries one colour of the map's ramp. */
+  article { display: flex; flex-direction: column; gap: 12px; padding-top: 20px; border-top: 3px solid var(--heat-3); }
+  article:nth-child(3n + 2) { border-color: var(--heat-2); }
+  article:nth-child(3n) { border-color: var(--accent); }
+  h2, h3 { font-size: 1.35rem; line-height: 1.2; }
+  p { margin: 0; }
+  .stack { display: flex; flex-wrap: wrap; gap: 2px 0; color: var(--ink); }
+  .stack li:not(:last-child)::after { content: '·'; margin-inline: 0.6em; color: var(--muted); }
+  p.label { margin-top: 6px; }
+  .proof li { padding-block: 3px; }
+</style>

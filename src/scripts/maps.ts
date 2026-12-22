@@ -218,16 +218,18 @@ function career(lib: GL, el: HTMLElement, data: Extract<Data, { kind: 'career' }
     else map.flyTo({ ...view, duration: 2400, curve: 1, essential: true });
   }
 
-  // The tour plays once, from the first step to today, and stops when the visitor takes over.
+  // The tour plays from the first step to today, and stops when the visitor takes over.
   let timer = 0;
+  let played = false;
   const playButton = el.querySelector<HTMLButtonElement>('[data-act="play"]');
   const playing = () => timer !== 0;
   function pause() {
     clearTimeout(timer);
     timer = 0;
-    if (playButton) playButton.textContent = at === steps.length - 1 ? 'Replay' : 'Play';
+    if (playButton) playButton.textContent = at < steps.length - 1 ? 'Play' : played ? 'Replay' : 'Play the tour';
   }
   function play() {
+    played = true;
     if (at === steps.length - 1) go(0);
     if (playButton) playButton.textContent = 'Pause';
     const next = () => {

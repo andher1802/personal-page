@@ -4,60 +4,97 @@ import { render } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import CareerGlobe from '../components/CareerGlobe.astro';
 import CareerMap from '../components/CareerMap.astro';
+import Expertise from '../components/Expertise.astro';
+import Path from '../components/Path.astro';
 import PostList from '../components/PostList.astro';
 import ProjectGrid from '../components/ProjectGrid.astro';
+import Publications from '../components/Publications.astro';
 import Timeline from '../components/Timeline.astro';
 import { site } from '../site.config';
 import { allProjects, getProfile, listedPosts } from '../lib/content';
+import { coords } from '../lib/career';
+import { currentJob, facts } from '../lib/profile';
 
 const profile = await getProfile();
 const me = profile.data;
 const { Content: Bio } = await render(profile);
 const projects = (await allProjects()).slice(0, site.home.projects);
 const posts = (await listedPosts()).slice(0, site.home.posts);
+const job = currentJob(me);
+const here = job?.place ? coords(me.places[job.place]) : undefined;
+const scholar = me.links.find((l) => /scholar/i.test(l.label));
+// Sections with nothing to show are left out, so the bands keep alternating.
+const sections = site.home.sections.filter((s) => s !== 'publications' || me.publications.length > 0);
 const band = (i: number) => ['band', i % 2 === 1 && 'tinted'];
 ---
-<Base kind="ProfilePage">
+<Base kind="ProfilePage" markdown="/index.md">
   <section class:list={['hero', site.home.map ? `with-${site.home.map}` : 'solo']}>
     <div class="intro">
+      {(here || me.location) && <p class="label where">{[here, me.location].filter(Boolean).join(' · ')}</p>}
       <h1>{me.name}</h1>
       <p class="role">{me.role}</p>
-      <p>{me.tagline}</p>
+      <p class="statement">{me.tagline}</p>
       <p class="actions">
         {me.cv && <a class="button solid" href={me.cv}>Download CV</a>}
         <a class="button" href={`mailto:${me.email}`}>E-mail me</a>
+        <a class="label plain-copy" href="/index.md">This profile as Markdown</a>
       </p>
     </div>
     {site.home.map === 'globe' && <CareerGlobe tour />}
     {site.home.map === 'hex' && <CareerMap />}
   </section>
 
-  {site.home.sections.map((section, i) => (
-    <section class:list={band(i)}>
+  <section class="sheet" aria-label="At a glance">
+    <dl>
+      {facts(me).map((f) => (
+        <div>
+          <dt class="label">{f.label}</dt>
+          <dd><strong>{f.url ? <a href={f.url}>{f.value}</a> : f.value}</strong>{f.note && <span>{f.note}</span>}</dd>
+        </div>
+      ))}
+    </dl>
+  </section>
+
+  {sections.map((section, i) => (
+    <section class:list={band(i)} id={section}>
       {section === 'about' && (
         <div class="about">
           <Image src={me.avatar} alt={`Portrait of ${me.name}`} width={720} height={840} fit="cover" />
           <div>
             <h2>Professional summary</h2>
             <div class="bio"><Bio /></div>
-            <dl>
-              <div><dt>Interests</dt>{me.interests.map((x) => <dd>{x}</dd>)}</div>
-              <div><dt>Elsewhere</dt>{me.links.map((l) => <dd><a href={l.url}>{l.label}</a></dd>)}</div>
-              {me.pronouns && <div><dt>Pronouns</dt><dd>{me.pronouns}</dd></div>}
-            </dl>
+            <p class="label domains">{me.domains.join(' · ')}</p>
           </div>
+        </div>
+      )}
+      {section === 'expertise' && (
+        <div>
+          <div class="section-head"><h2>What I do</h2><a href="/experience/">Full experience</a></div>
+          <Expertise />
         </div>
       )}
       {section === 'projects' && (
         <div>
           <div class="section-head"><h2>Selected projects</h2><a href="/projects/">All projects</a></div>
-          <ProjectGrid projects={projects} level="h3" />
+          <ProjectGrid projects={projects} level="h3" columns={3} />
+        </div>
+      )}
+      {section === 'publications' && (
+        <div>
+          <div class="section-head"><h2>Publications</h2>{scholar ? <a href={scholar.url}>Full list on Google Scholar</a> : <a href="/publications/">All publications</a>}</div>
+          <Publications />
         </div>
       )}
       {section === 'posts' && (
         <div>
-          <div class="section-head"><h2>Latest posts</h2><a href="/blog/">All posts</a></div>
+          <div class="section-head"><h2>Latest writing</h2><a href="/blog/">All posts</a></div>
           <PostList posts={posts} level="h3" />
+        </div>
+      )}
+      {section === 'path' && (
+        <div>
+          <div class="section-head"><h2>Path</h2><a href="/experience/">Work and education in full</a></div>
+          <Path />
         </div>
       )}
       {section === 'education' && (
@@ -80,15 +117,24 @@ const band = (i: number) => ['band', i % 2 === 1 && 'tinted'];
   .hero.with-globe :global(.hud) { left: auto; right: max(var(--gutter), calc((100vw - 1180px) / 2)); bottom: 32px; }
   .hero.solo { grid-template-columns: minmax(0, 1fr); padding-block: clamp(64px, 10vw, 140px); }
   .hero h1 { font-size: clamp(2.6rem, 1.6rem + 3.6vw, 4.4rem); line-height: 0.98; }
-  .role { font-family: var(--display); font-size: clamp(1.2rem, 1rem + 0.8vw, 1.6rem); margin: 16px 0 0; max-width: 16em; text-wrap: balance; }
-  .intro p:not(.role, .actions) { max-width: 40ch; font-size: 1.125rem; }
-  .actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 28px 0 0; }
+  .where { margin: 0 0 14px; color: var(--on-field-muted); }
+  .role { font-family: var(--display); font-stretch: var(--display-stretch); font-size: clamp(1.2rem, 1rem + 0.8vw, 1.6rem); line-height: 1.25; margin: 16px 0 0; max-width: 19em; text-wrap: balance; }
+  .statement { max-width: 44ch; font-size: 1.125rem; }
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 28px 0 0; }
+  .plain-copy { color: var(--on-field); padding: 12px 6px; }
+  /* The fact sheet: what a recruiter, or an agent, wants before reading on. */
+  .sheet { background: var(--field); color: var(--on-field); padding: 0 var(--gutter) clamp(20px, 3vw, 36px); }
+  .sheet dl { max-width: 1180px; margin: 0 auto; gap: 0 40px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); border-top: 1px solid var(--map-line); }
+  .sheet div { padding-block: 20px; border-bottom: 1px solid var(--map-road); }
+  .sheet dt { color: var(--on-field-muted); margin-bottom: 2px; }
+  .sheet dd strong { display: block; font-weight: 600; }
+  .sheet dd span { color: var(--on-field-muted); }
+  .sheet a { color: inherit; }
+  .domains { margin: 22px 0 0; max-width: 66ch; }
   .about { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: clamp(28px, 5vw, 72px); align-items: start; }
   .about img { width: 100%; border-radius: var(--corners); }
   .bio { font-size: 1.125rem; max-width: 66ch; }
-  dl { display: flex; flex-wrap: wrap; gap: 24px 56px; margin: 28px 0 0; }
-  dt { font-weight: 650; margin-bottom: 4px; }
-  dd { margin: 0; padding-block: 2px; }
+  dd { margin: 0; }
   @media (max-width: 860px) {
     .hero { grid-template-columns: minmax(0, 1fr); padding: 40px 0 24px; }
     .hero.with-globe { display: block; min-height: 0; padding-bottom: 0; }

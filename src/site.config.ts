@@ -4,15 +4,15 @@
  */
 export type Palette = 'basemap' | 'ocean' | 'dusk' | 'forest' | 'paper';
 export type FontSet = 'grotesk' | 'editorial';
-export type Section = 'about' | 'projects' | 'posts' | 'education';
+export type Section = 'about' | 'expertise' | 'projects' | 'publications' | 'posts' | 'path' | 'education';
 
 export const site = {
   url: 'https://andreshernandez.dev',
   /** Shown in browser tabs and as the headline in search results. */
-  title: 'Andres Hernandez | Geospatial Data Engineer and Data Scientist',
+  title: 'Andres Hernandez | Senior Geospatial Data Engineer and Data Scientist',
   /** The text under that headline in search results: one sentence, up to about 155 characters. */
   description:
-    'Andres Hernandez-Camacho is a geospatial data engineer and data scientist in Berlin: cloud-native geospatial pipelines, spatiotemporal ML and health research.',
+    'Senior geospatial data engineer and data scientist in Berlin with a PhD in Geoinformatics: cloud-native geospatial platforms and spatiotemporal models.',
   lang: 'en',
 
   /** Look. Run `pnpm dev` to try every combination from the panel in the corner. */
@@ -22,21 +22,22 @@ export const site = {
   defaultTheme: 'dark' as 'auto' | 'light' | 'dark',
 
   menu: [
-    { label: 'Bio', href: '/' },
-    { label: 'Blogs', href: '/blog/' },
+    { label: 'About', href: '/' },
     { label: 'Experience', href: '/experience/' },
     { label: 'Projects', href: '/projects/' },
+    { label: 'Publications', href: '/publications/' },
+    { label: 'Writing', href: '/blog/' },
   ],
 
   home: {
     /** Reorder or delete entries to change the home page. */
-    sections: ['about', 'projects', 'posts', 'education'] as Section[],
-    projects: 3,
+    sections: ['about', 'expertise', 'projects', 'publications', 'posts', 'path'] as Section[],
+    projects: 4,
     posts: 4,
     /** Top of the home page: 'globe' (interactive), 'hex' (a drawing, no map tiles) or false. */
     map: 'globe' as 'globe' | 'hex' | false,
-    /** Play the career tour on the globe when the page opens. */
-    tour: true,
+    /** true: play the career tour when the page opens. false: open on the current job; the visitor starts the tour. */
+    tour: false,
   },
 
   map: {

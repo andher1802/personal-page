@@ -2,9 +2,12 @@
 name: Andres Hernandez
 fullName: Andres Hernandez-Camacho
 pronouns: he/him
-role: Geospatial Data Engineer and Data Scientist
-# One sentence under your name on the home page
-tagline: 13+ years of experience bridging the gap between advanced research and production-scale engineering.
+role: Senior Geospatial Data Engineer and Data Scientist
+# One or two sentences under your name on the home page
+tagline: PhD in Geoinformatics. I build cloud-native geospatial data platforms and take spatiotemporal models from research papers to production services.
+location: Berlin, Germany
+# What you want to be contacted for. Shown in the footer, in /llms.txt and in /index.md.
+# openTo: "Senior and staff geospatial roles, consulting and speaking"
 avatar: ./avatar.png
 email: andresmauricio.hernandezcamacho@gmail.com
 cv: /uploads/andreshernandez_cv.pdf
@@ -16,16 +19,80 @@ links:
   - { label: Google Scholar, url: "https://scholar.google.com/citations?user=AQEGBYEAAAAJ&hl=en" }
   - { label: ResearchGate, url: "https://www.researchgate.net/profile/Andres-Hernandez-5" }
 
-interests:
-  - Data Science
-  - Machine Learning
-  - Data Engineering
-  - Spatio-temporal modeling
+# The fields you work in, most important first. Search engines and AI agents read these as what you know about.
+domains:
+  - Geoinformatics
+  - Geospatial data engineering
+  - Spatiotemporal modeling
+  - Remote sensing
+  - Earth observation
+  - Spatial epidemiology
 
-skills:
-  - Python
-  - Machine Learning
-  - Cloud Computing (AWS/GCP)
+# Facts shown under your name on the home page, between your current job and your languages.
+highlights:
+  - { label: Experience, value: "13+ years", note: "Research, government and industry" }
+  - { label: Published in, value: "JAMA Network Open, Scientific Reports, PLOS ONE", note: "181+ citations", url: /publications/ }
+  - { label: Open source, value: "up42-py, the UP42 Python SDK", note: "Led for 1.5 years, 56,000+ downloads", url: "https://github.com/up42/up42-py" }
+
+# What you do, in groups. `stack` is also your skills list; `evidence` links to proof of each.
+expertise:
+  - title: Geospatial data engineering
+    summary: Pipelines, APIs and platforms for satellite imagery and vector data, tested and deployed on Kubernetes.
+    stack: [Python, PostGIS, GDAL, DuckDB, dbt, FastAPI, Docker, Kubernetes, Helm, GCP, AWS]
+    evidence:
+      - { label: "up42-py, the open-source SDK", url: "https://github.com/up42/up42-py" }
+      - { label: "A cloud-native geospatial platform, in three parts", url: /blog/geospatial_data_engineering/main_page/ }
+      - { label: "UP42 ArcGIS Pro Add-in", url: /projects/up42addin/ }
+  - title: Spatiotemporal data science
+    summary: Statistical and machine-learning models of how risk moves through space and time, built to run in production.
+    stack: [R, INLA, Bayesian BYM models, Mixed-effect models, Random Forest, Kriging, Spline interpolation]
+    evidence:
+      - { label: "Tick-activity forecast for Tekenradar", url: "https://www.utwente.nl/en/news/2020/6/671793/check-tick-activity-in-your-area" }
+      - { label: "Opioid overdose hotspots in Ohio", url: /projects/opioids/ }
+      - { label: "Logistic regression, start to finish", url: /blog/blog-logistic-regression/ }
+  - title: Geoinformatics research
+    summary: Peer-reviewed spatial epidemiology that joins remote sensing with health records, from one state to a whole country.
+    stack: [Remote sensing, Spatial statistics, Disease mapping, Hotspot detection, NLP]
+    evidence:
+      - { label: "Four studies in peer-reviewed journals", url: /publications/ }
+      - { label: "Doctoral thesis, University of Cincinnati", url: "https://etd.ohiolink.edu/acprod/odb_etd/ws/send_file/send?accession=ucin1613686108382205&disposition=inline" }
+      - { label: "Robert Bruce McNee Award, 2019", url: /experience/#awards }
+
+# Newest first. `title` exactly as published; `project` is the folder of the project page about the study.
+publications:
+  - title: "\"Know your epidemic, know your response\": Epidemiological assessment of the substance use disorder crisis in the United States"
+    authors: "Hernández A, Lan M, MacKinnon NJ, Branscum AJ, Cuadros DF"
+    journal: PLOS ONE
+    year: 2021
+    date: 2021-05-26
+    citation: "PLoS ONE 16(5): e0251502"
+    doi: 10.1371/journal.pone.0251502
+    url: https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0251502
+    project: sudmodeling
+  - title: "Geographic Variation and Associated Covariates of Diabetes Prevalence in India"
+    authors: "Hernandez AM, Jia P, Kim H, Cuadros DF"
+    journal: JAMA Network Open
+    year: 2020
+    citation: "JAMA Netw Open 2020;3(5):e203865"
+    doi: 10.1001/jamanetworkopen.2020.3865
+    url: https://jamanetwork.com/journals/jamanetworkopen/fullarticle/2765281
+    project: diabetesindia
+  - title: "Epidemiological and geospatial profile of the prescription opioid crisis in Ohio, United States"
+    authors: "Hernandez A, Branscum AJ, Li J, MacKinnon NJ, Hincapie AL, Cuadros DF"
+    journal: Scientific Reports
+    year: 2020
+    date: 2020-03-09
+    citation: "Sci Rep 10, 4341 (2020)"
+    doi: 10.1038/s41598-020-61281-y
+    url: https://www.nature.com/articles/s41598-020-61281-y
+    project: opioids
+  - title: "Using Nonexperts for Annotating Pharmacokinetic Drug-Drug Interaction Mentions in Product Labeling: A Feasibility Study"
+    authors: "Hochheiser H, et al."
+    journal: JMIR Research Protocols
+    year: 2016
+    date: 2016-04-11
+    citation: "JMIR Res Protoc 2016;5(2):e40"
+    url: https://www.researchprotocols.org/2016/2/e40/
 
 languages:
   - { name: Spanish, level: Native speaker }
@@ -40,14 +107,15 @@ awards:
 
 # Places drawn on the home page map. Coordinates are [longitude, latitude].
 # Each job or degree below points at one of these by name; the map colours
-# itself from the years spent in each place.
+# itself from the years spent in each place. Where it is known, the point is
+# the institution itself, not the city centre.
 places:
-  Bogotá: [-74.08, 4.61]
-  Pittsburgh: [-79.99, 40.44]
-  Cincinnati: [-84.51, 39.10]
-  Enschede: [6.89, 52.22]
+  Bogotá: [-74.0746, 4.6009]      # MinTIC, Edificio Murillo Toro
+  Pittsburgh: [-79.9532, 40.4444] # University of Pittsburgh, Cathedral of Learning
+  Cincinnati: [-84.5150, 39.1329] # University of Cincinnati, main campus
+  Enschede: [6.8537, 52.2383]     # University of Twente campus (ITC)
   The Hague: [4.30, 52.07]
-  Berlin: [13.40, 52.52]
+  Berlin: [13.4251, 52.5093]      # UP42 office: confirm the address
 
 # Newest first. Leave `end` out for a current job. Summaries accept Markdown.
 work:
@@ -156,7 +224,7 @@ education:
 
 ---
 
-Andres Hernandez-Camacho is a geospatial data engineer and senior data scientist with 13+ years of experience bridging the gap between advanced research and production-scale engineering. His PhD in Geoinformatics led to publications in JAMA Network Open and PLOS ONE with 181+ citations. His research has been recognized by the World Health
+Andres Hernandez-Camacho is a senior geospatial data engineer and data scientist with 13+ years of experience bridging the gap between advanced research and production-scale engineering. His PhD in Geoinformatics led to publications in JAMA Network Open and PLOS ONE with 181+ citations. His research has been recognized by the World Health
 Organization (WHO) and featured in U.S. News & World Report.
 
 Andres is also a "full-stack" scientist-engineer who designs complex spatiotemporal ML models and deploys them as

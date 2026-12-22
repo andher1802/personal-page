@@ -1,10 +1,14 @@
 ---
-title: "Lead Analyst: Mapping India's National Diabetes Epidemic (800k+ People)"
+title: "Diabetes Hotspots Across India: Mapping a National Epidemic in 803,164 People"
 date: 2020-06-01
 summary: "Spatial analysis of diabetes in 803,164 people across India that identified four major hotspots. Published in JAMA Network Open."
 image: ./card.jpg # link preview: a screenshot of the map below
 imageAlt: "Map of India with the four diabetes hotspots drawn as columns"
 link: https://jamanetwork.com/journals/jamanetworkopen/fullarticle/2765281
+role: First author, lead analyst
+methods: ["Spatial statistics", "Mixed-effect logistic regression"]
+tools: ["R", "MapboxGL"]
+outcome: Four major hotspots, and an Invited Commentary from the journal
 tags:
   - "Spatial Statistics"
   - "Logistic Regression"

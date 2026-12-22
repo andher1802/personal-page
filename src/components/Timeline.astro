@@ -5,13 +5,14 @@ import { coords } from '../lib/career';
 // `kind` ties each entry to its step on the career globe.
 interface Props { entries: Entry[]; kind: 'work' | 'education'; places: Record<string, [number, number]> }
 const { entries, kind, places } = Astro.props;
+const iso = (d: Date) => d.toISOString().slice(0, 7);
 ---
 <ol class="plain">
   {entries.map((e, i) => (
     <li data-step={`${kind}:${i}`}>
       <p class="when">
-        {month(e.start)} to {month(e.end)}
-        {e.place && <span class="coords">{e.place}<br />{coords(places[e.place])}</span>}
+        <span><time datetime={iso(e.start)}>{month(e.start)}</time> to {e.end ? <time datetime={iso(e.end)}>{month(e.end)}</time> : 'Present'}</span>
+        {e.place && <span class="coords"><span>{e.place}</span> <span>{coords(places[e.place])}</span></span>}
       </p>
       <div>
         <h3>{e.title}</h3>
@@ -26,6 +27,7 @@ const { entries, kind, places } = Astro.props;
   li { display: grid; grid-template-columns: 11rem minmax(0, 1fr); gap: 6px 32px; padding-block: 30px; border-top: 1px solid var(--line); }
   .when { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
   .when .coords { display: block; margin-top: 6px; font-weight: 400; }
+  .when .coords span { display: block; }
   li { transition: border-color 0.3s; }
   li.here { border-top-color: var(--accent); }
   li.here .coords { color: var(--accent); }

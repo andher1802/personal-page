@@ -9,12 +9,19 @@ import { coverAlt } from '../lib/covers';
 import ProjectMap from '../components/ProjectMap.astro';
 import { projectMap } from '../lib/geo';
 import { allPosts, day, excerpt, plainTitle, tagSlug, titleOf, wordCount } from '../lib/content';
+import { getProfile } from '../lib/content';
+import { doiUrl, publicationOf, reference, scholarlyArticle } from '../lib/profile';
 import { site } from '../site.config';
 interface Props { entry: CollectionEntry<'blog'> | CollectionEntry<'projects'>; headings?: MarkdownHeading[] }
 const { entry, headings = [] } = Astro.props;
 const { data } = entry;
 const isPost = entry.collection === 'blog';
-const section = isPost ? { name: 'Blogs', href: '/blog/' } : { name: 'Projects', href: '/projects/' };
+const section = isPost ? { name: 'Writing', href: '/blog/' } : { name: 'Projects', href: '/projects/' };
+// A project about a published study points at the study itself, as a ScholarlyArticle.
+const paper = entry.collection === 'projects' ? publicationOf((await getProfile()).data, entry.id) : undefined;
+const glance = entry.collection === 'projects'
+  ? ([['Role', entry.data.role], ['Methods', entry.data.methods.join(', ')], ['Tools', entry.data.tools.join(', ')], ['Outcome', entry.data.outcome]] as const).filter((row) => row[1])
+  : [];
 const path = `${section.href}${entry.id}/`;
 const cover = entry.collection === 'blog' ? entry.data.cover : undefined;
 const takeaways = entry.collection === 'blog' ? entry.data.takeaways : [];
@@ -37,7 +44,7 @@ const about = {
   wordCount: wordCount(entry),
   license: site.license.url,
   ...(cover && { image: `${site.url}/covers/${entry.id}.png` }),
-  ...('link' in data && data.link && { isBasedOn: data.link }),
+  ...(paper ? { isBasedOn: { '@id': doiUrl(paper) } } : 'link' in data && data.link && { isBasedOn: data.link }),
   ...(takeaways.length && { abstract: takeaways.join(' ') }),
 };
 const map = entry.collection === 'projects' && entry.data.map ? projectMap(entry.data.map) : undefined;
@@ -53,7 +60,7 @@ const series = entry.collection === 'blog' && entry.data.series
   card={cover ? `/covers/${entry.id}.png` : undefined}
   article={isPost ? { published: data.date, modified: data.updated, tags: data.tags } : undefined}
   crumbs={[section, { name: titleOf(entry), href: path }]}
-  schema={[about]}
+  schema={paper ? [about, scholarlyArticle(paper)] : [about]}
   markdown={`${section.href}${entry.id}.md`}
 >
   <article data-pagefind-body>
@@ -93,8 +100,15 @@ const series = entry.collection === 'blog' && entry.data.series
               <ol class="plain">{contents.map((h) => <li><a href={`#${h.slug}`}>{plainTitle(h.text)}</a></li>)}</ol>
             </nav>
           )}
+          {glance.length > 0 && (
+            <h2 class:list={{ first: contents.length <= 2 }}>At a glance</h2>
+            <dl class="glance">
+              {glance.map(([name, value]) => <div><dt class="label">{name}</dt><dd>{value}</dd></div>)}
+              {paper && <div><dt class="label">Paper</dt><dd><a href={doiUrl(paper)}><cite>{paper.title}</cite></a> {reference(paper)}</dd></div>}
+            </dl>
+          )}
           {map && map.rows.length > 0 && (
-            <h2 class="first">On the map</h2>
+            <h2 class:list={{ first: !glance.length && contents.length <= 2 }}>On the map</h2>
             <dl>{map.rows.map((r) => <div><dt>{r.name}</dt><dd>{r.label}</dd></div>)}</dl>
           )}
           {series.length > 1 && (
@@ -178,6 +192,9 @@ const series = entry.collection === 'blog' && entry.data.series
   dl { margin: 0; }
   dl div { display: flex; justify-content: space-between; gap: 16px; padding-block: 8px; border-top: 1px solid var(--line); font-size: 0.9375rem; }
   dd { margin: 0; font-family: var(--mono); white-space: nowrap; }
+  dl.glance div { display: block; }
+  dl.glance dd { font-family: inherit; white-space: normal; margin-top: 2px; }
+  dl.glance cite { font-style: normal; }
   aside img { width: 100%; border-radius: var(--corners); }
   .with-cover { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 440px); gap: clamp(24px, 4vw, 56px); align-items: center; }
   .keypoints { margin-bottom: 2.2em; padding: 18px 22px; border: 1px solid var(--line); border-left: 3px solid var(--heat-3); border-radius: var(--corners); background: var(--tint); }

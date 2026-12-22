@@ -51,3 +51,20 @@ export function career(me: CollectionEntry<'profile'>['data']) {
   return { kind: 'career' as const, steps, stops, legs: legs.map((l) => l.coordinates) };
 }
 export type CareerData = ReturnType<typeof career>;
+
+/** The career as stays in one place, newest first: jobs and degrees that follow each other in the same city are one stay. */
+export function stays(me: CollectionEntry<'profile'>['data']) {
+  const entries = [...me.work, ...me.education].filter((e) => e.place).sort((a, b) => +a.start - +b.start);
+  const list: { place: string; from: number; to?: number; what: string[]; now: boolean }[] = [];
+  for (const e of entries) {
+    const last = list.at(-1);
+    const what = `${e.title.replace(/\s*\(.*\)$/, '')}, ${e.org.split(',')[0]}`;
+    const to = e.end?.getUTCFullYear();
+    if (last && last.place === e.place) {
+      last.what.push(what);
+      last.to = last.now || !to ? undefined : Math.max(last.to ?? 0, to);
+      last.now ||= !e.end;
+    } else list.push({ place: e.place!, from: e.start.getUTCFullYear(), to, what: [what], now: !e.end });
+  }
+  return list.reverse();
+}

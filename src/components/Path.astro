@@ -1,0 +1,23 @@
+---
+// The career as a strip of stays, newest first. Worked out from the jobs and degrees in the profile.
+import { getProfile } from '../lib/content';
+import { stays } from '../lib/career';
+const { data: me } = await getProfile();
+---
+<ol class="plain">
+  {stays(me).map((s) => (
+    <li class:list={{ now: s.now }}>
+      <span class="label">{s.from} to {s.now ? 'now' : s.to}</span>
+      <strong>{s.place}</strong>
+      {s.what.map((w) => <span class="what">{w}</span>)}
+    </li>
+  ))}
+</ol>
+<style>
+  ol { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 148px), 1fr)); gap: 28px 16px; }
+  li { display: flex; flex-direction: column; gap: 6px; padding-top: 14px; border-top: 3px solid var(--line); }
+  li.now { border-color: var(--heat-3); }
+  li.now .label { color: var(--ink); }
+  strong { font-family: var(--display); font-weight: var(--display-weight); font-stretch: var(--display-stretch); font-size: 1.15rem; }
+  .what { font-size: 0.9375rem; line-height: 1.45; color: var(--muted); }
+</style>

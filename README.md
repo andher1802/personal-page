@@ -14,11 +14,30 @@ pnpm preview   # serves the built site, search included
 | To change | Edit |
 | --- | --- |
 | Colours, fonts, corners, menu, home page sections, basemap, analytics | `src/site.config.ts` |
-| Bio, photo, jobs, degrees, skills, links | `src/content/profile/index.md` |
+| Bio, photo, role, jobs, degrees, expertise, publications, links | `src/content/profile/index.md` |
 | CV | `public/uploads/andreshernandez_cv.pdf` |
 | A palette's exact colours, or a new palette | `src/styles/palettes.css` |
 
-The globe on the home page and the experience page is drawn from the jobs and degrees in the profile. For a job in a new city, add the city under `places` and name it in the job's `place`.
+The globe on the home page and the experience page is drawn from the jobs and degrees in the profile. For a job in a new city, add the city under `places` and name it in the job's `place`. A place can be the exact building: the globe flies to the coordinates you give.
+
+## The profile
+
+The home page is built from `src/content/profile/index.md`, top to bottom:
+
+| On the page | In the profile |
+| --- | --- |
+| Name, role and the sentence under it | `name`, `role`, `tagline` |
+| The fact sheet under the globe | your current job, your first `education` entry, then `highlights`, then `languages` |
+| What I do | `expertise`: a title, a sentence, a `stack` and links to `evidence` |
+| Publications | `publications`: title as published, journal, year, DOI |
+| Path | worked out from `work` and `education` |
+| Contact, in the footer of every page | `email`, `location`, `links` and `openTo` |
+
+`openTo` says what you want to be contacted for ("senior geospatial roles, consulting"). It is commented out; fill it in to show it.
+
+`domains` and every `stack` together are what the site tells search engines and AI agents you know about, so name the fields and tools you want to be found for.
+
+A project gets its fact rows from `role`, `methods`, `tools` and `outcome` in its front matter. A publication with `project: <folder>` is linked from that project page and shown as "Published" on its card.
 
 ## Maps
 
@@ -73,6 +92,13 @@ Each page gets its title, description, canonical address, link-preview tags and 
 - **Key points.** `takeaways` gives readers and AI agents the answer before the detail.
 - **Site-wide wording.** `title` and `description` in `src/site.config.ts`, `role` and the bio in the profile.
 
-For AI agents the build also writes `/llms.txt` (a map of the site), `/llms-full.txt` (everything in one file) and a Markdown copy of every post and project at its address with `.md` in place of the last `/`. `public/robots.txt` allows all crawlers; edit it to exclude any.
+For AI agents the build also writes:
+
+- `/llms.txt`: who you are as a list of facts (role, domain, degree, stack, location, contact), then a map of the site.
+- `/index.md`, `/experience.md` and `/publications.md`: those pages as Markdown.
+- A Markdown copy of every post and project at its address with `.md` in place of the last `/`.
+- `/llms-full.txt`: everything in one file.
+
+Every page carries schema.org data for you as a `Person`: job title, occupation and skills, degrees, workplace and what you know about. Each publication is a `ScholarlyArticle` identified by its DOI. The footer links the plain-text files, and `public/robots.txt` allows all crawlers; edit it to exclude any.
 
 After the site is live, add it to [Google Search Console](https://search.google.com/search-console) and submit `/sitemap-index.xml` there.
